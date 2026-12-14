@@ -1,0 +1,2652 @@
+/* ==========================================================================
+   Apple Music tvOS / Smart TV 10-Foot Leanback Design System (`body.platform-tv`)
+   100% scoped under `body.platform-tv` — ZERO impact on Windows / Linux desktop!
+   Calibrated 1:1 for 1920x1080 Android TV (320 DPI / xhdpi => 960x540 CSS px).
+   ========================================================================== */
+
+/* Desktop-safe defaults: hide all TV-only elements & keep desktop DOM untouched */
+.tv-topbar,
+.tv-modal-scrim,
+.tv-pop-header,
+.tv-only-nav,
+.tv-nav-scrim,
+.tv-remote-pill,
+.tv-remote-card,
+.tv-cin-mesh,
+.tv-cin-like-btn,
+.tv-cin-badges,
+.tv-cin-timeline,
+.tv-only-cin-ctrl,
+.cin-tv-queue,
+.tv-qr-modal,
+.tv-search-hero {
+  display: none;
+}
+
+.tv-cin-title-row {
+  display: contents;
+}
+
+/* ==========================================================================
+   1. TV BASE CANVAS, OVERSCAN SAFE MARGINS & ZERO SCROLLBARS
+   ========================================================================== */
+body.platform-tv {
+  --bg: #07070a;
+  --bg-elevated: #0d0e14;
+  --surface: #14151e;
+  --surface-hover: #1e202d;
+  --border: rgba(255, 255, 255, 0.11);
+  --tv-safe-x: 40px;
+  --tv-safe-top: 20px;
+  --tv-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --tv-ease-soft: cubic-bezier(0.25, 0.1, 0.25, 1);
+  --tv-spring: cubic-bezier(0.22, 1, 0.36, 1);
+  background: #07070a !important;
+  font-size: 12.5px;
+  overflow: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+body.platform-tv.oled-black {
+  --bg: #000000;
+  background: #000000 !important;
+}
+
+body.platform-tv,
+body.platform-tv * {
+  -webkit-tap-highlight-color: transparent !important;
+}
+
+body.platform-tv *,
+body.platform-tv *::before,
+body.platform-tv *::after {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  scrollbar-width: none !important;
+}
+
+body.platform-tv *::-webkit-scrollbar {
+  display: none !important;
+  width: 0 !important;
+  height: 0 !important;
+}
+
+/* Completely remove desktop Sidebar, desktop Bottom Player Bar, and desktop file-picker/mouse chrome */
+body.platform-tv #player-bar,
+body.platform-tv .player-bar,
+body.platform-tv #pb-progress {
+  display: none !important;
+  visibility: hidden !important;
+}
+
+body.platform-tv #sidebar,
+body.platform-tv .sidebar,
+body.platform-tv .tv-nav-scrim,
+body.platform-tv .win-controls,
+body.platform-tv #btn-sidebar,
+body.platform-tv .history-nav,
+body.platform-tv #btn-nav-back,
+body.platform-tv #btn-nav-fwd,
+body.platform-tv #btn-transitions,
+body.platform-tv #btn-auth,
+body.platform-tv #tv-remote-pill,
+body.platform-tv #btn-mini,
+body.platform-tv .tb-sep,
+body.platform-tv .tb-drag-spacer,
+body.platform-tv .tb-left,
+body.platform-tv .tb-center,
+body.platform-tv #top-resize,
+body.platform-tv #btn-winter,
+body.platform-tv #btn-aurora,
+body.platform-tv #btn-room,
+body.platform-tv #midi-details,
+body.platform-tv .art-floor-glow,
+body.platform-tv .art-trail,
+body.platform-tv .splash-glow,
+body.platform-tv #btn-create-theme-toml,
+body.platform-tv #btn-reload-theme-toml,
+body.platform-tv #btn-lib-import,
+body.platform-tv #btn-import-playlist,
+body.platform-tv #btn-lib-export-liked,
+body.platform-tv #btn-export-playlist,
+body.platform-tv #btn-toggle-compact-table,
+body.platform-tv .vlist-controls-bar,
+body.platform-tv .carousel-nav,
+body.platform-tv .card-play-fab,
+body.platform-tv .qp-hover-actions,
+body.platform-tv .search-kbd,
+body.platform-tv .local-filter-bar {
+  display: none !important;
+}
+
+/* Hide desktop-only settings rows while keeping Aurora / Winter / OLED / Themes visible! */
+body.platform-tv label:has(#opt-close-to-tray),
+body.platform-tv label:has(#opt-discord-rpc),
+body.platform-tv .pop-section:has(#mini-mode-group),
+body.platform-tv .pop-section:has(#update-channel-group) {
+  display: none !important;
+}
+
+/* Keep .titlebar invisible zero-size host so #transitions-popover & #account-popover remain mountable */
+body.platform-tv .titlebar {
+  position: fixed !important;
+  top: 0 !important;
+  left: 0 !important;
+  width: 0 !important;
+  height: 0 !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  background: transparent !important;
+  border: none !important;
+  overflow: visible !important;
+  pointer-events: none !important;
+  z-index: 410 !important;
+}
+
+body.platform-tv .tb-right {
+  position: static !important;
+  width: 0 !important;
+  height: 0 !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  pointer-events: none !important;
+}
+
+/* Crisp Static Full-Viewport Ambient Backdrop on TV Home (ZERO 60 FPS GPU fill-rate waste!) */
+body.platform-tv:not(.oled-black) #ambient-bg {
+  display: block !important;
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: 0 !important;
+  pointer-events: none !important;
+  contain: strict !important;
+  background:
+    radial-gradient(
+      ellipse 72% 58% at 24% 14%,
+      rgba(var(--ambient-r, 230), var(--ambient-g, 52), var(--ambient-b, 92), 0.30) 0%,
+      rgba(7, 7, 10, 0) 72%
+    ),
+    radial-gradient(
+      ellipse 58% 52% at 82% 76%,
+      rgba(var(--ambient-r2, 82), var(--ambient-g2, 98), var(--ambient-b2, 224), 0.20) 0%,
+      rgba(7, 7, 10, 0) 74%
+    ) !important;
+  opacity: 0.94 !important;
+  filter: none !important;
+  will-change: auto !important;
+  transform: none !important;
+  animation: none !important;
+  transition: none !important;
+}
+
+body.platform-tv #app-ambient-tint,
+body.platform-tv #now-playing-view {
+  display: none !important;
+}
+
+/* 20 Tiny (6px-14px) GPU-Composited Snowflakes on Android TV (~1 KB shared bokeh sprite, 500x less GPU fill-rate!) */
+@keyframes tvFlakeFallA {
+  0%   { transform: translate3d(0px, 0px, 0); }
+  25%  { transform: translate3d(22px, 155px, 0); }
+  50%  { transform: translate3d(6px, 310px, 0); }
+  75%  { transform: translate3d(-18px, 465px, 0); }
+  100% { transform: translate3d(0px, 620px, 0); }
+}
+
+@keyframes tvFlakeFallB {
+  0%   { transform: translate3d(0px, 0px, 0); }
+  25%  { transform: translate3d(-18px, 155px, 0); }
+  50%  { transform: translate3d(14px, 310px, 0); }
+  75%  { transform: translate3d(20px, 465px, 0); }
+  100% { transform: translate3d(0px, 620px, 0); }
+}
+
+@keyframes tvFlakeFallC {
+  0%   { transform: translate3d(0px, 0px, 0); }
+  33%  { transform: translate3d(14px, 206px, 0); }
+  66%  { transform: translate3d(-16px, 412px, 0); }
+  100% { transform: translate3d(0px, 620px, 0); }
+}
+
+@keyframes tvRainFlakeFall {
+  0%   { transform: translate3d(28px, 0px, 0) rotate(14deg); }
+  100% { transform: translate3d(-44px, 620px, 0) rotate(14deg); }
+}
+
+body.platform-tv .tv-snow-overlay {
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: 165 !important;
+  pointer-events: none !important;
+  overflow: hidden !important;
+  contain: strict !important;
+  opacity: 0;
+  transition: opacity 280ms ease;
+}
+
+body.platform-tv .tv-snow-overlay.active {
+  opacity: 1;
+}
+
+body.platform-tv.cinema-mode .tv-snow-overlay {
+  z-index: 405 !important;
+}
+
+body.platform-tv.oled-black .tv-snow-overlay,
+body.bg-suspended .tv-snow-overlay {
+  display: none !important;
+}
+
+body.platform-tv .tv-snow-flake {
+  position: absolute;
+  top: -18px;
+  background-image: var(--tv-flake-img-a, none);
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+  pointer-events: none;
+  will-change: transform;
+}
+
+body.platform-tv .tv-snow-flake:nth-child(even) {
+  background-image: var(--tv-flake-img-b, var(--tv-flake-img-a, none));
+}
+
+body.platform-tv .tv-snow-flake.sway-a {
+  animation: tvFlakeFallA var(--tv-flake-dur, 17s) linear var(--tv-flake-delay, 0s) infinite;
+}
+
+body.platform-tv .tv-snow-flake.sway-b {
+  animation: tvFlakeFallB var(--tv-flake-dur, 19s) linear var(--tv-flake-delay, 0s) infinite;
+}
+
+body.platform-tv .tv-snow-flake.sway-c {
+  animation: tvFlakeFallC var(--tv-flake-dur, 13s) linear var(--tv-flake-delay, 0s) infinite;
+}
+
+body.platform-tv .tv-snow-overlay[data-preset="rainy_window"] .tv-snow-flake {
+  width: 2px !important;
+  height: 18px !important;
+  border-radius: 1px;
+  background-image: none !important;
+  background-color: rgba(182, 218, 252, 0.42);
+  animation: tvRainFlakeFall var(--tv-rain-dur, 1.5s) linear var(--tv-rain-delay, 0s) infinite !important;
+}
+
+body.platform-tv .tv-snow-overlay[data-preset="cyberpunk_neon"] .tv-snow-flake {
+  animation-direction: reverse;
+}
+
+body.platform-tv .tv-snow-overlay.paused .tv-snow-flake,
+body.platform-tv .tv-snow-overlay:not(.active) .tv-snow-flake {
+  animation-play-state: paused !important;
+}
+
+/* Single-Pass 128x72 Opaque Cinema Aurora Canvas (36 KB VRAM, ZERO alpha blending!) */
+body.platform-tv .tv-aurora-canvas {
+  position: absolute !important;
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  z-index: 0 !important;
+  pointer-events: none !important;
+  will-change: auto !important;
+}
+
+body.platform-tv .cinema-view.tv-opaque-aurora-active #cinema-base,
+body.platform-tv .cinema-view.tv-opaque-aurora-active #tv-cin-mesh,
+body.platform-tv .cinema-view.tv-opaque-aurora-active .linux-aurora {
+  display: none !important;
+}
+
+/* Evict off-screen Home catalog GPU textures from GL mtrack once Cinema Mode settles (~450ms) */
+body.platform-tv.tv-cinema-settled #content,
+body.platform-tv.tv-cinema-settled #tv-topbar {
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
+
+body.platform-tv.cinema-mode #ambient-bg {
+  display: none !important;
+  opacity: 0 !important;
+}
+
+body.platform-tv.oled-black #ambient-bg,
+body.platform-tv.oled-black #app-ambient-tint,
+body.platform-tv.oled-black #tv-cin-mesh,
+body.platform-tv.oled-black #aurora-canvas,
+body.platform-tv.oled-black .tv-aurora-canvas {
+  display: none !important;
+  opacity: 0 !important;
+}
+
+/* ==========================================================================
+   2. FLOATING CENTERED tvOS TOP PILL TAB BAR + TOP-RIGHT MINI-PLAYER CAPSULE
+   ========================================================================== */
+body.platform-tv .tv-topbar {
+  position: fixed;
+  top: 18px;
+  left: var(--tv-safe-x);
+  right: var(--tv-safe-x);
+  z-index: 120;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  pointer-events: none;
+  transform: translate3d(0, 0, 0);
+  opacity: 1;
+  transition:
+    transform 320ms var(--tv-ease),
+    opacity 320ms var(--tv-ease-soft);
+}
+
+body.platform-tv #tv-topbar.tv-topbar-hidden {
+  transform: translate3d(0, -76px, 0);
+  opacity: 0;
+  pointer-events: none;
+}
+
+body.platform-tv.cinema-mode .tv-topbar {
+  opacity: 0;
+  pointer-events: none;
+}
+
+body.platform-tv .tv-brand-anchor {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: rgba(255, 255, 255, 0.88);
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  flex-shrink: 0;
+  user-select: none;
+}
+
+body.platform-tv .tv-pill-nav {
+  pointer-events: auto;
+  height: 36px;
+  border-radius: 999px;
+  padding: 3px;
+  background: rgba(30, 31, 38, 0.84);
+  border: 1px solid rgba(var(--ambient-r, 255), var(--ambient-g, 110), var(--ambient-b, 140), 0.22);
+  box-shadow: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+
+body.platform-tv .tv-pill-tab {
+  height: 28px;
+  padding: 0 11px;
+  border: none;
+  border-radius: 999px;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.65);
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.005em;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: transform 110ms ease-out;
+}
+
+body.platform-tv .tv-pill-tab.active {
+  background: rgba(255, 255, 255, 0.18);
+  color: #ffffff;
+  font-weight: 700;
+}
+
+/* Signature Apple tvOS pure white focus pill */
+body.platform-tv .tv-pill-tab.tv-focus {
+  background: #ffffff !important;
+  color: #0a0a0c !important;
+  font-weight: 700 !important;
+  outline: 2.5px solid #ffffff !important;
+  box-shadow: none !important;
+  transform: scale3d(1.03, 1.03, 1);
+  transition: transform 110ms ease-out !important;
+}
+
+body.platform-tv .tv-topbar-right {
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+body.platform-tv .tv-mini-capsule {
+  height: 36px;
+  border-radius: 999px;
+  padding: 3px 10px 3px 4px;
+  background: rgba(30, 31, 38, 0.86);
+  border: 1px solid rgba(var(--ambient-r, 255), var(--ambient-g, 110), var(--ambient-b, 140), 0.22);
+  box-shadow: none;
+  color: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  transition: transform 110ms ease-out;
+}
+
+body.platform-tv .tv-mini-capsule.hidden {
+  display: none !important;
+}
+
+body.platform-tv .tv-mini-art {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  object-fit: cover;
+  background: #1b1e2c;
+  flex-shrink: 0;
+}
+
+body.platform-tv .tv-mini-eq {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 11px;
+  flex-shrink: 0;
+}
+
+body.platform-tv .tv-mini-eq i,
+body.platform-tv .tv-np-eq span {
+  display: block;
+  width: 2px;
+  height: 11px;
+  border-radius: 2px;
+  background: #ff3b5c;
+  transform-origin: bottom center;
+  transform: scaleY(0.32);
+  animation: none !important;
+  will-change: auto !important;
+}
+
+/* Sleek static staggered equalizer bars when playing (ZERO 60 FPS idle WebView compositor wakeups!) */
+body.platform-tv.tv-playing .tv-mini-eq i:nth-child(1),
+body.platform-tv.tv-playing .tv-np-eq span:nth-child(1) {
+  height: 45%;
+  transform: none;
+  animation: none !important;
+}
+
+body.platform-tv.tv-playing .tv-mini-eq i:nth-child(2),
+body.platform-tv.tv-playing .tv-np-eq span:nth-child(2) {
+  height: 95%;
+  transform: none;
+  animation: none !important;
+}
+
+body.platform-tv.tv-playing .tv-mini-eq i:nth-child(3),
+body.platform-tv.tv-playing .tv-np-eq span:nth-child(3) {
+  height: 65%;
+  transform: none;
+  animation: none !important;
+}
+
+body.platform-tv .tv-mini-title {
+  max-width: 110px;
+  font-size: 11.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+body.platform-tv .tv-account-pill {
+  height: 36px;
+  border-radius: 999px;
+  padding: 3px 11px 3px 4px;
+  background: rgba(36, 36, 42, 0.86);
+  border: 1px solid rgba(255, 255, 255, 0.13);
+  box-shadow: none;
+  color: rgba(255, 255, 255, 0.9);
+  font-size: 11.5px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: transform 110ms ease-out;
+}
+
+body.platform-tv .tv-account-avatar {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #ff2d55, #ff6b81);
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+body.platform-tv .tv-account-label {
+  max-width: 78px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+body.platform-tv .tv-mini-capsule.tv-focus,
+body.platform-tv .tv-account-pill.tv-focus {
+  background: #ffffff !important;
+  color: #0a0a0c !important;
+  outline: 2.5px solid #ffffff !important;
+  box-shadow: none !important;
+  transform: scale3d(1.03, 1.03, 1);
+}
+
+body.platform-tv .tv-mini-capsule.tv-focus .tv-mini-eq i {
+  background: #0a0a0c;
+}
+
+/* ==========================================================================
+   3. CATALOG CAROUSELS, TV SEARCH VIEW & APPLE tvOS FOCUS ENGINE
+   ========================================================================== */
+body.platform-tv .shell {
+  display: block !important;
+  width: 100vw;
+  height: 100vh;
+}
+
+body.platform-tv .content {
+  width: 100% !important;
+  height: 100vh !important;
+  padding: 66px 0 44px 0 !important;
+  overflow-y: auto !important;
+  overflow-x: hidden !important;
+}
+
+body.platform-tv .view-root {
+  max-width: none !important;
+  margin: 0 !important;
+  overflow: visible !important;
+}
+
+body.platform-tv .view-root.view-enter {
+  animation: none !important;
+}
+
+/* Give all non-carousel blocks clean 40px safe margins while carousels bleed edge-to-edge */
+body.platform-tv .view-root > :not(.carousel-wrap):not(.carousel-shell):not(.carousel-grid):not(.track-carousel-grid):not(.empty-card):not(#tv-search-body),
+body.platform-tv #tv-search-body > :not(.carousel-wrap):not(.carousel-shell):not(.carousel-grid):not(.track-carousel-grid):not(.empty-card) {
+  padding-left: var(--tv-safe-x) !important;
+  padding-right: var(--tv-safe-x) !important;
+}
+
+body.platform-tv #tv-search-body {
+  padding: 0 !important;
+  overflow: visible !important;
+}
+
+/* Dead-Center Library Guest / Empty State Card */
+body.platform-tv .empty-card {
+  margin: 44px auto !important;
+  max-width: 480px !important;
+  width: calc(100% - 80px) !important;
+  padding: 28px 26px !important;
+  text-align: center !important;
+  border-radius: 16px !important;
+}
+
+/* Dedicated Centered Apple tvOS Search View (Rounded Pill Focus — NEVER square!) */
+body.platform-tv .tv-search-hero {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 20px;
+  padding: 4px var(--tv-safe-x);
+  overflow: visible !important;
+}
+
+body.platform-tv .tv-search-form {
+  width: min(560px, 100%);
+  height: 44px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.10);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  display: flex;
+  align-items: center;
+  padding: 0 7px 0 14px;
+  gap: 10px;
+  transition: transform 110ms ease-out;
+}
+
+body.platform-tv .tv-search-form:focus-within,
+body.platform-tv .tv-search-form:has(.tv-search-input.tv-focus) {
+  border-color: #ffffff !important;
+  outline: 2px solid #ffffff !important;
+  background: rgba(255, 255, 255, 0.14);
+  box-shadow: none !important;
+}
+
+body.platform-tv .tv-search-input,
+body.platform-tv .tv-search-input.tv-focus,
+body.platform-tv .tv-search-input:focus {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  border: none !important;
+  outline: none !important;
+  box-shadow: none !important;
+  transform: none !important;
+  background: transparent !important;
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+body.platform-tv .tv-search-input::placeholder {
+  color: rgba(255, 255, 255, 0.48);
+}
+
+body.platform-tv .tv-search-go {
+  height: 30px;
+  padding: 0 14px;
+  border-radius: 999px;
+  border: none;
+  background: rgba(255, 255, 255, 0.18);
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 110ms ease-out;
+}
+
+body.platform-tv .tv-search-go.tv-focus {
+  background: #ffffff !important;
+  color: #0a0a0c !important;
+  outline: 2.5px solid #ffffff !important;
+  box-shadow: none !important;
+}
+
+body.platform-tv .tv-recent-row {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 8px;
+  max-width: min(820px, 100%);
+  overflow-x: auto;
+  padding: 8px 10px;
+}
+
+body.platform-tv .tv-recent-row.hidden {
+  display: none !important;
+}
+
+body.platform-tv .tv-recent-chip {
+  flex: 0 0 auto;
+  height: 28px;
+  padding: 0 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.13);
+  background: rgba(255, 255, 255, 0.08);
+  color: rgba(255, 255, 255, 0.88);
+  font-size: 11.5px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: transform 110ms ease-out;
+}
+
+body.platform-tv .tv-recent-chip.tv-focus {
+  background: #ffffff !important;
+  color: #0a0a0c !important;
+}
+
+/* Section Headers & Library Header Actions (Zero Clipped Top Focus Rings!) */
+body.platform-tv .section-head {
+  margin: 24px 0 8px !important;
+  padding-top: 6px !important;
+  padding-bottom: 4px !important;
+  align-items: flex-end !important;
+  overflow: visible !important;
+}
+
+body.platform-tv .section-head:first-child {
+  margin-top: 0 !important;
+}
+
+body.platform-tv .lib-header-actions {
+  display: flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+  padding: 6px 4px !important;
+  overflow: visible !important;
+}
+
+body.platform-tv .lib-header-actions .btn-secondary {
+  border-radius: 999px !important;
+  height: 32px !important;
+  padding: 0 14px !important;
+}
+
+body.platform-tv .section-kicker {
+  font-size: 10px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.09em !important;
+  color: rgba(255, 255, 255, 0.48) !important;
+  margin-bottom: 2px !important;
+}
+
+body.platform-tv .section-title,
+body.platform-tv .shelf-title,
+body.platform-tv h1,
+body.platform-tv h2 {
+  font-size: 18px !important;
+  font-weight: 700 !important;
+  line-height: 1.2 !important;
+  letter-spacing: -0.015em !important;
+  color: #ffffff !important;
+}
+
+/* Home & Search Track Shelves: Atomic GPU translate3d Single-Row Square Cover Rail (ZERO tile tear!) */
+body.platform-tv .carousel-wrap,
+body.platform-tv .carousel-shell {
+  overflow: hidden !important;
+  width: 100% !important;
+  padding: 0 !important;
+  margin: 0 !important;
+}
+
+body.platform-tv .carousel-track,
+body.platform-tv .track-carousel-grid {
+  display: flex !important;
+  flex-direction: row !important;
+  flex-wrap: nowrap !important;
+  gap: 16px !important;
+  overflow: visible !important;
+  width: max-content !important;
+  min-width: 100% !important;
+  margin: 0 !important;
+  padding: 14px var(--tv-safe-x) 18px var(--tv-safe-x) !important;
+  contain: layout style;
+  transition: transform 140ms ease-out;
+}
+
+body.platform-tv .quick-picks-grid {
+  display: grid !important;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  gap: 10px 14px !important;
+  padding-top: 8px !important;
+  padding-bottom: 14px !important;
+}
+
+body.platform-tv .qp-row {
+  height: 60px !important;
+  min-height: 60px !important;
+  padding: 6px 10px !important;
+  gap: 12px !important;
+  border-radius: 10px !important;
+  background: rgba(255, 255, 255, 0.04);
+  transition: transform 110ms ease-out !important;
+}
+
+body.platform-tv .qp-row .art-box {
+  width: 48px !important;
+  height: 48px !important;
+  border-radius: 8px !important;
+}
+
+body.platform-tv .qp-title {
+  font-size: 12.5px !important;
+  font-weight: 600 !important;
+  color: rgba(255, 255, 255, 0.86) !important;
+  transition: color 260ms var(--tv-ease-soft);
+}
+
+body.platform-tv .qp-sub {
+  font-size: 11px !important;
+  color: rgba(255, 255, 255, 0.54) !important;
+  margin-top: 2px !important;
+  transition: color 260ms var(--tv-ease-soft);
+}
+
+/* Apple Music tvOS Square Cover Card styling for `.track-carousel-grid > .qp-row` */
+body.platform-tv .track-carousel-grid > .qp-row,
+body.platform-tv .track-carousel-grid > .qp-row:hover,
+body.platform-tv .track-carousel-grid > .qp-row:active,
+body.platform-tv .track-carousel-grid > .qp-row.playing {
+  flex: 0 0 156px !important;
+  width: 156px !important;
+  height: auto !important;
+  min-height: 0 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: stretch !important;
+  gap: 8px !important;
+  padding: 0 !important;
+  background: transparent !important;
+  border: none !important;
+  border-radius: 12px !important;
+  box-shadow: none !important;
+  transform: none !important;
+  transition: none !important;
+}
+
+body.platform-tv .track-carousel-grid > .qp-row .art-box {
+  position: relative !important;
+  width: 156px !important;
+  height: 156px !important;
+  aspect-ratio: 1 !important;
+  border-radius: 12px !important;
+  overflow: hidden !important;
+  background: #12131c !important;
+  backface-visibility: hidden;
+  box-shadow: none !important;
+  transition: transform 130ms cubic-bezier(0.2, 0.9, 0.25, 1) !important;
+}
+
+body.platform-tv .track-carousel-grid > .qp-row .art-box::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  border: 2.5px solid #ffffff;
+  box-sizing: border-box;
+  pointer-events: none;
+  opacity: 0;
+  background: linear-gradient(155deg, rgba(255, 255, 255, 0.16) 0%, transparent 42%);
+  transition: opacity 110ms ease-out;
+}
+
+body.platform-tv .track-carousel-grid > .qp-row .art-play-ov {
+  display: none !important;
+}
+
+body.platform-tv .track-carousel-grid > .qp-row .qp-info,
+body.platform-tv .track-carousel-grid > .qp-row .qp-meta {
+  width: 100% !important;
+  min-width: 0 !important;
+  flex: 0 0 auto !important;
+  padding: 0 2px !important;
+  text-align: left !important;
+}
+
+body.platform-tv .track-carousel-grid > .qp-row .qp-title {
+  font-size: 12.5px !important;
+  font-weight: 600 !important;
+  line-height: 1.3 !important;
+  color: rgba(255, 255, 255, 0.86) !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+}
+
+body.platform-tv .track-carousel-grid > .qp-row.playing .qp-title {
+  color: #ff5c7c !important;
+}
+
+body.platform-tv .track-carousel-grid > .qp-row .qp-sub {
+  font-size: 11px !important;
+  font-weight: 400 !important;
+  line-height: 1.25 !important;
+  color: rgba(255, 255, 255, 0.54) !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  margin-top: 2px !important;
+}
+
+/* Horizontal Shelf Carousels: Atomic GPU translate3d Rail inside overflow:hidden `.carousel-shell` */
+body.platform-tv .carousel-shell > .carousel-grid:not([style*="grid-auto-flow:row"]),
+body.platform-tv .carousel-wrap > .carousel-grid:not([style*="grid-auto-flow:row"]) {
+  display: flex !important;
+  flex-direction: row !important;
+  flex-wrap: nowrap !important;
+  gap: 16px !important;
+  overflow: visible !important;
+  width: max-content !important;
+  min-width: 100% !important;
+  margin: 0 !important;
+  padding: 14px var(--tv-safe-x) 20px var(--tv-safe-x) !important;
+  contain: layout style;
+  transition: transform 140ms ease-out;
+}
+
+body.platform-tv .carousel-grid:not([style*="grid-auto-flow:row"]) {
+  display: flex !important;
+  flex-direction: row !important;
+  flex-wrap: nowrap !important;
+  gap: 16px !important;
+  margin: 0 !important;
+  padding: 14px var(--tv-safe-x) 20px var(--tv-safe-x) !important;
+}
+
+body.platform-tv .carousel-grid[style*="grid-auto-flow:row"] {
+  display: grid !important;
+  grid-template-columns: repeat(5, 158px) !important;
+  gap: 18px 14px !important;
+  overflow-x: visible !important;
+  margin: 0 !important;
+  padding: 14px 4px 20px 4px !important;
+}
+
+body.platform-tv .card {
+  flex: 0 0 158px !important;
+  width: 158px !important;
+  padding: 0 !important;
+  gap: 7px !important;
+  border: none !important;
+  border-radius: 12px !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  transition: none !important;
+}
+
+body.platform-tv .card-art {
+  position: relative;
+  width: 158px !important;
+  height: 158px !important;
+  aspect-ratio: 1;
+  border-radius: 12px !important;
+  overflow: hidden;
+  background: #12131c;
+  backface-visibility: hidden;
+  box-shadow: none !important;
+  transition: transform 130ms cubic-bezier(0.2, 0.9, 0.25, 1) !important;
+}
+
+body.platform-tv .card-art.round {
+  border-radius: 50% !important;
+}
+
+body.platform-tv .card-art::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  border: 2.5px solid #ffffff;
+  box-sizing: border-box;
+  pointer-events: none;
+  opacity: 0;
+  background: linear-gradient(155deg, rgba(255, 255, 255, 0.16) 0%, transparent 42%);
+  transition: opacity 110ms ease-out;
+}
+
+body.platform-tv .card-art img,
+body.platform-tv .art-box img,
+body.platform-tv .hero-art,
+body.platform-tv .cinema-art,
+body.platform-tv .np-art,
+body.platform-tv .cin-tv-qcard-art {
+  object-fit: cover !important;
+}
+
+body.platform-tv img.yt-letterbox-crop {
+  transform: scale(1.34);
+}
+
+body.platform-tv .card-title {
+  font-size: 12.5px !important;
+  font-weight: 600 !important;
+  line-height: 1.3 !important;
+  color: rgba(255, 255, 255, 0.86) !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  padding: 0 2px;
+}
+
+body.platform-tv .card-sub {
+  font-size: 11px !important;
+  font-weight: 400 !important;
+  line-height: 1.25 !important;
+  color: rgba(255, 255, 255, 0.52) !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  padding: 0 2px 2px;
+}
+
+/* Keep crisp static ellipsis on TV Home cards (ZERO idle 60 FPS tvTitleMarquee compositor wakeups!) */
+body.platform-tv .tv-marquee-active {
+  text-overflow: ellipsis !important;
+}
+
+body.platform-tv .tv-marquee-track {
+  display: inline;
+  animation: none !important;
+}
+
+body.platform-tv .daily-mix-badge {
+  font-size: 9.5px !important;
+  padding: 2px 6px !important;
+}
+
+/* Chips / Library Tabs */
+body.platform-tv .chip-bar,
+body.platform-tv .lib-tabs {
+  gap: 8px !important;
+  margin-bottom: 14px !important;
+  padding: 6px var(--tv-safe-x) !important;
+  overflow: visible !important;
+}
+
+body.platform-tv .chip,
+body.platform-tv .tab-btn {
+  height: 32px !important;
+  padding: 0 14px !important;
+  border-radius: 999px !important;
+  font-size: 12px !important;
+  font-weight: 600 !important;
+  transition: transform 110ms ease-out !important;
+}
+
+body.platform-tv .chip.tv-focus,
+body.platform-tv .tab-btn.tv-focus,
+body.platform-tv .genre-pill.tv-focus {
+  background: #ffffff !important;
+  color: #0a0a0c !important;
+  outline: 2.5px solid #ffffff !important;
+  box-shadow: none !important;
+  transform: scale3d(1.03, 1.03, 1);
+}
+
+/* ==========================================================================
+   4. FULLSCREEN NOW PLAYING (CINEMA MODE) — 1:1 APPLE MUSIC tvOS SPEC
+   ========================================================================== */
+/* CRITICAL: Oversize by 2px on all edges to defeat Android enableEdgeToEdge() 1-2px subpixel bottom bleed! */
+body.platform-tv .cinema-view {
+  position: fixed !important;
+  inset: -2px !important;
+  width: calc(100% + 4px) !important;
+  height: calc(100% + 4px) !important;
+  background-color: #050509 !important;
+  background: #050509 !important;
+  overflow: hidden !important;
+  transform: none !important;
+  transition:
+    opacity 420ms var(--tv-ease),
+    visibility 0s linear 420ms !important;
+}
+
+body.platform-tv .cinema-view.open,
+body.platform-tv .cinema-view.curtain-in {
+  transform: none !important;
+  transition:
+    opacity 420ms var(--tv-ease),
+    visibility 0s !important;
+}
+
+/* Silky Apple tvOS stage bloom on Cinema enter/exit (without transforming outer fixed container!) */
+body.platform-tv .cinema-stage {
+  transform: scale(0.96);
+  transition: transform 420ms var(--tv-ease), opacity 420ms var(--tv-ease) !important;
+}
+
+body.platform-tv .cinema-view.open .cinema-stage {
+  transform: scale(1);
+}
+
+body.platform-tv.oled-black .cinema-view {
+  background: #000000 !important;
+}
+
+body.platform-tv .cinema-base {
+  background: #07070a !important;
+  filter: none !important;
+}
+
+body.platform-tv.oled-black .cinema-base {
+  background: #000000 !important;
+}
+
+/* Static 2-Stop Radial Ambient Backdrop in TV Cinema Mode (Locked 60 FPS lyrics, 0 continuous GPU repaints) */
+body.platform-tv .tv-cin-mesh {
+  display: block;
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+  opacity: 0.90;
+  background:
+    radial-gradient(
+      ellipse 68% 60% at 24% 34%,
+      rgba(var(--ambient-r, 215), var(--ambient-g, 52), var(--ambient-b, 92), 0.38) 0%,
+      rgba(7, 7, 10, 0) 72%
+    ),
+    radial-gradient(
+      ellipse 60% 56% at 80% 72%,
+      rgba(var(--ambient-r2, 76), var(--ambient-g2, 92), var(--ambient-b2, 210), 0.28) 0%,
+      rgba(7, 7, 10, 0) 74%
+    );
+  animation: none !important;
+  transition: none !important;
+}
+
+body.platform-tv .tv-mesh-blob {
+  display: none !important;
+  animation: none !important;
+}
+
+/* Asymmetric 42% / 58% Apple Music tvOS Stage */
+body.platform-tv .cinema-stage {
+  display: grid !important;
+  grid-template-columns: 42% 58% !important;
+  align-items: center !important;
+  gap: 0 !important;
+  padding: 32px var(--tv-safe-x) 74px !important;
+  width: 100% !important;
+  height: 100% !important;
+}
+
+body.platform-tv .cinema-stage.lyrics-hidden,
+body.platform-tv .cinema-stage.no-lyrics-auto {
+  grid-template-columns: 1fr !important;
+  justify-items: center !important;
+}
+
+body.platform-tv .cinema-left {
+  justify-self: center !important;
+  margin: 0 !important;
+  width: 248px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start !important;
+  overflow: visible !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+body.platform-tv .cinema-spatial-stage,
+body.platform-tv #cin-art-stage,
+body.platform-tv .art-backdrop-plane,
+body.platform-tv .art-tilt-viewport {
+  overflow: visible !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+body.platform-tv .cinema-spatial-stage {
+  width: 236px !important;
+  height: 236px !important;
+  margin: 0 !important;
+}
+
+/* Crisp Static Cover Halo & Frame (Zero Continuous GPU Animations / Zero Blurred Shadows on Mali-G31) */
+body.platform-tv #cin-art-halo {
+  display: none !important;
+  animation: none !important;
+}
+
+body.platform-tv .cinema-vignette {
+  background: radial-gradient(ellipse 86% 86% at 50% 48%, rgba(4, 4, 8, 0) 0%, rgba(4, 4, 8, 0.36) 100%) !important;
+}
+
+body.platform-tv #cin-art-frame {
+  width: 236px !important;
+  height: 236px !important;
+  border-radius: 14px !important;
+  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+  background: #0a0b10 !important;
+  box-shadow: none !important;
+  transform: scale3d(0.94, 0.94, 1);
+  transition: transform 160ms ease-out !important;
+}
+
+body.platform-tv.tv-playing #cin-art-frame {
+  animation: none !important;
+  transform: scale3d(1, 1, 1) !important;
+  box-shadow: none !important;
+}
+
+body.platform-tv:not(.tv-playing) #cin-art-frame {
+  animation: none !important;
+  transform: scale3d(0.94, 0.94, 1) !important;
+}
+
+body.platform-tv #cin-art-specular {
+  display: none !important;
+  animation: none !important;
+}
+
+body.platform-tv #cin-art,
+body.platform-tv #cin-art-next {
+  image-rendering: auto !important;
+  filter: none !important;
+  transition: opacity 420ms var(--tv-ease) !important;
+}
+
+/* Left-Aligned Metadata + Like Button + Status Badges + Timeline */
+body.platform-tv .cinema-meta {
+  width: 248px !important;
+  margin-top: 14px !important;
+  text-align: left !important;
+  align-items: flex-start !important;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+body.platform-tv .tv-cin-title-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+}
+
+body.platform-tv #cin-title {
+  flex: 1;
+  min-width: 0;
+  font-size: 20px !important;
+  font-weight: 700 !important;
+  line-height: 1.2 !important;
+  color: #ffffff !important;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-align: left !important;
+  margin: 0 !important;
+}
+
+body.platform-tv .tv-cin-like-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: none;
+  background: rgba(255, 255, 255, 0.14);
+  color: rgba(255, 255, 255, 0.85);
+  flex-shrink: 0;
+  cursor: pointer;
+  transition: transform 110ms ease-out;
+}
+
+body.platform-tv .tv-cin-like-btn.liked {
+  background: rgba(255, 45, 85, 0.30);
+  color: #ff5c7a;
+}
+
+body.platform-tv .tv-cin-like-btn.liked svg {
+  fill: #ff5c7a;
+}
+
+body.platform-tv .tv-cin-like-btn.tv-focus:not(.liked) {
+  background: #ffffff !important;
+  color: #0a0a0c !important;
+  outline: 2.5px solid #ffffff !important;
+  box-shadow: none !important;
+  transform: scale3d(1.06, 1.06, 1);
+}
+
+body.platform-tv .tv-cin-like-btn.liked.tv-focus {
+  background: #ff2d55 !important;
+  color: #ffffff !important;
+  outline: 2.5px solid #ffffff !important;
+  box-shadow: none !important;
+  transform: scale3d(1.06, 1.06, 1);
+}
+
+body.platform-tv .tv-cin-like-btn.liked.tv-focus svg {
+  fill: #ffffff;
+}
+
+body.platform-tv #cin-artist {
+  width: 100%;
+  font-size: 14px !important;
+  font-weight: 500 !important;
+  color: rgba(255, 255, 255, 0.72) !important;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-align: left !important;
+  margin: 0 !important;
+}
+
+body.platform-tv .tv-cin-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 4px;
+  min-height: 18px;
+}
+
+body.platform-tv .tv-cin-badge {
+  display: inline-flex;
+  align-items: center;
+  height: 18px;
+  padding: 0 7px;
+  border-radius: 5px;
+  background: rgba(255, 255, 255, 0.12);
+  color: rgba(255, 255, 255, 0.88);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+
+body.platform-tv .tv-cin-badge.accent {
+  background: rgba(255, 45, 85, 0.26);
+  color: #ffd5de;
+}
+
+/* Progress Timeline directly beneath metadata (4px -> 8px on D-Pad focus!) */
+body.platform-tv .tv-cin-timeline {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 100%;
+  margin-top: 10px;
+  padding: 5px 4px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+body.platform-tv .tv-cin-bar-track {
+  position: relative;
+  width: 100%;
+  height: 4px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.20);
+  overflow: hidden;
+  transition: height 260ms var(--tv-ease), background-color 260ms var(--tv-ease-soft);
+}
+
+body.platform-tv .tv-cin-timeline.tv-focus .tv-cin-bar-track {
+  height: 8px;
+  background: rgba(255, 255, 255, 0.30);
+}
+
+body.platform-tv .tv-cin-timeline.tv-focus {
+  outline: none !important;
+  box-shadow: none !important;
+  transform: none !important;
+}
+
+body.platform-tv .tv-cin-bar-fill {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 100%;
+  border-radius: 999px;
+  background: #ffffff;
+  transform-origin: left center;
+  transform: scaleX(0);
+}
+
+body.platform-tv .tv-cin-times {
+  display: flex;
+  justify-content: space-between;
+  font-size: 10.5px;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.62);
+  font-variant-numeric: tabular-nums;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+/* Right 58% Column: Apple Music tvOS Real-Time Synced Lyrics */
+body.platform-tv .cinema-right {
+  height: 100% !important;
+  max-height: calc(100vh - 96px) !important;
+  padding-left: 28px !important;
+  padding-right: 4px !important;
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 14%, #000 78%, transparent 96%) !important;
+  mask-image: linear-gradient(to bottom, transparent 0%, #000 14%, #000 78%, transparent 96%) !important;
+}
+
+body.platform-tv .cinema-lyrics .lyric-line,
+body.platform-tv .cinema-lyrics .lyric-line:hover,
+body.platform-tv .cinema-lyrics .lyric-line:focus,
+body.platform-tv .cinema-lyrics .lyric-line:focus-visible,
+body.platform-tv .cinema-lyrics .lyric-line:active,
+body.platform-tv .cinema-lyrics .lyric-line.active,
+body.platform-tv .cinema-lyrics .lyric-line.tv-focus,
+body.platform-tv #cin-lyrics-panel .lyric-line,
+body.platform-tv #cin-lyrics-panel .lyric-line:hover,
+body.platform-tv #cin-lyrics-panel .lyric-line:focus,
+body.platform-tv #cin-lyrics-panel .lyric-line:focus-visible,
+body.platform-tv #cin-lyrics-panel .lyric-line:active,
+body.platform-tv #cin-lyrics-panel .lyric-line.active,
+body.platform-tv #cin-lyrics-panel .lyric-line.tv-focus {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  outline: none !important;
+}
+
+body.platform-tv .cinema-lyrics .lyric-line,
+body.platform-tv #cin-lyrics-panel .lyric-line {
+  font-size: clamp(20px, 2.35vw, 24px) !important;
+  font-weight: 700 !important;
+  line-height: 1.35 !important;
+  padding: 7px 6px !important;
+  color: rgba(255, 255, 255, 0.32) !important;
+  transform: scale(0.95);
+  transform-origin: left center;
+  transition:
+    color 400ms var(--tv-ease),
+    transform 400ms var(--tv-ease),
+    opacity 400ms var(--tv-ease) !important;
+}
+
+body.platform-tv .cinema-lyrics .lyric-line.active,
+body.platform-tv #cin-lyrics-panel .lyric-line.active {
+  color: #ffffff !important;
+  font-weight: 800 !important;
+  transform: scale(1.0) translateY(-2px);
+}
+
+/* Android TV Apple Music tvOS word-level illumination (ZERO `-webkit-background-clip: text` 20x/s Mali repaints!) */
+body.platform-tv .lyric-line.active.karaoke-sweep .lyric-w {
+  background-image: none !important;
+  -webkit-background-clip: border-box !important;
+  background-clip: border-box !important;
+  color: rgba(255, 255, 255, 0.36) !important;
+  -webkit-text-fill-color: currentColor !important;
+  transition: color 140ms ease-out !important;
+}
+
+body.platform-tv .lyric-line.active.karaoke-sweep .lyric-w.sweeping,
+body.platform-tv .lyric-line.active.karaoke-sweep .lyric-w.sung {
+  background-image: none !important;
+  -webkit-background-clip: border-box !important;
+  background-clip: border-box !important;
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+}
+
+/* Auto-Hiding Centered Compact Bottom Circular Apple tvOS Controls Bar (ZERO left-shift!) */
+body.platform-tv .cinema-hud {
+  position: fixed !important;
+  left: 0 !important;
+  right: 0 !important;
+  width: 100% !important;
+  max-width: none !important;
+  bottom: 14px !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  transform: translate3d(0, 0, 0) !important;
+  display: flex !important;
+  justify-content: center !important;
+  align-items: center !important;
+  z-index: 40 !important;
+  visibility: visible !important;
+  transition:
+    opacity 340ms var(--tv-ease),
+    transform 340ms var(--tv-ease),
+    visibility 0s !important;
+}
+
+body.platform-tv .cinema-hud.hud-hidden,
+body.platform-tv .cinema-view.curtain-out .cinema-hud,
+body.platform-tv .cinema-view.closing-inner .cinema-hud {
+  opacity: 0 !important;
+  visibility: hidden !important;
+  transform: translate3d(0, 48px, 0) !important;
+  pointer-events: none !important;
+  transition:
+    opacity 340ms var(--tv-ease),
+    transform 340ms var(--tv-ease),
+    visibility 0s linear 340ms !important;
+}
+
+body.platform-tv .cin-scrub-row,
+body.platform-tv .cin-hud-left,
+body.platform-tv .cin-hud-right {
+  display: none !important;
+}
+
+body.platform-tv .cin-controls-row {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  padding: 5px 10px !important;
+  border-radius: 999px !important;
+  background: rgba(24, 25, 34, 0.88) !important;
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+  box-shadow: none !important;
+}
+
+body.platform-tv .cin-hud-center {
+  display: flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+}
+
+body.platform-tv .tv-only-cin-ctrl {
+  display: inline-flex !important;
+}
+
+body.platform-tv #cinema-hud .icon-btn,
+body.platform-tv #cinema-hud .icon-btn:focus,
+body.platform-tv #cinema-hud .icon-btn:focus-visible,
+body.platform-tv #cinema-hud .icon-btn:hover,
+body.platform-tv #cinema-hud .icon-btn:active,
+body.platform-tv #cinema-hud .icon-btn.tv-focus,
+body.platform-tv #cinema-hud .cin-play-btn,
+body.platform-tv #cinema-hud .cin-play-btn:focus,
+body.platform-tv #cinema-hud .cin-play-btn:focus-visible,
+body.platform-tv #cinema-hud .cin-play-btn:hover,
+body.platform-tv #cinema-hud .cin-play-btn:active,
+body.platform-tv #cinema-hud .cin-play-btn.tv-focus {
+  border-radius: 50% !important;
+  outline: none !important;
+  overflow: visible !important;
+  -webkit-tap-highlight-color: transparent !important;
+}
+
+body.platform-tv .cin-hud-center .icon-btn {
+  position: relative;
+  width: 28px !important;
+  height: 28px !important;
+  min-width: 28px !important;
+  min-height: 28px !important;
+  border-radius: 50% !important;
+  background: rgba(255, 255, 255, 0.10) !important;
+  color: rgba(255, 255, 255, 0.88) !important;
+  transition: transform 110ms ease-out !important;
+}
+
+body.platform-tv .cin-hud-center .icon-btn svg {
+  width: 14px !important;
+  height: 14px !important;
+}
+
+/* Unfocused & ON: tinted crimson + bright accent icon + crisp 4px circle active dot below */
+body.platform-tv .cin-hud-center .icon-btn.active {
+  background: rgba(255, 45, 85, 0.30) !important;
+  color: #ff5c7a !important;
+}
+
+body.platform-tv .cin-hud-center .icon-btn.active::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: -5px;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: #ff4d6d;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+/* Repeat One "1" badge cleanly distinguishing Off / Repeat All / Repeat One */
+body.platform-tv #tv-cin-repeat.repeat-one::before {
+  content: "1";
+  position: absolute;
+  top: -2px;
+  right: -2px;
+  min-width: 12px;
+  height: 12px;
+  padding: 0 3px;
+  border-radius: 999px;
+  background: #ffffff;
+  color: #0a0a0c;
+  font-size: 8px;
+  font-weight: 800;
+  line-height: 12px;
+  text-align: center;
+  box-shadow: none;
+  pointer-events: none;
+}
+
+body.platform-tv .cin-hud-center .cin-play-btn {
+  width: 36px !important;
+  height: 36px !important;
+  min-width: 36px !important;
+  min-height: 36px !important;
+  border-radius: 50% !important;
+  background: rgba(255, 255, 255, 0.18) !important;
+  color: #ffffff !important;
+  transition: transform 110ms ease-out !important;
+}
+
+body.platform-tv .cin-hud-center .cin-play-btn svg {
+  width: 16px !important;
+  height: 16px !important;
+}
+
+/* Focused & OFF: solid pure white with dark icon */
+body.platform-tv .cin-hud-center .icon-btn.tv-focus:not(.active),
+body.platform-tv .cin-hud-center .cin-play-btn.tv-focus {
+  background: #ffffff !important;
+  color: #0a0a0c !important;
+  outline: 2.5px solid #ffffff !important;
+  box-shadow: none !important;
+  transform: scale3d(1.06, 1.06, 1);
+}
+
+/* Focused & ON: vibrant crimson with pure white icon + crisp white outer focus ring! */
+body.platform-tv .cin-hud-center .icon-btn.active.tv-focus {
+  background: #ff2d55 !important;
+  color: #ffffff !important;
+  outline: 2.5px solid #ffffff !important;
+  box-shadow: none !important;
+  transform: scale3d(1.06, 1.06, 1);
+}
+
+/* Premium Apple TV+ / Apple Music Seamless "Up Next" Overlay + Atomic GPU translate3d Rail */
+body.platform-tv .cin-tv-queue {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  position: fixed !important;
+  left: 0 !important;
+  right: 0 !important;
+  bottom: 0 !important;
+  top: auto !important;
+  z-index: 85 !important;
+  padding: 36px 0 18px !important;
+  background: linear-gradient(180deg, rgba(5, 6, 10, 0) 0%, rgba(5, 6, 10, 0.80) 28%, rgba(5, 6, 10, 0.97) 100%) !important;
+  border-top: none !important;
+  transform: translate3d(0, calc(100% + 48px), 0);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition:
+    transform 340ms var(--tv-ease),
+    opacity 340ms var(--tv-ease),
+    visibility 0s linear 340ms;
+}
+
+body.platform-tv .cin-tv-queue:not(.open) {
+  transform: translate3d(0, calc(100% + 48px), 0) !important;
+  opacity: 0 !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
+
+body.platform-tv .cin-tv-queue.open {
+  transform: translate3d(0, 0, 0);
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transition:
+    transform 340ms var(--tv-ease),
+    opacity 340ms var(--tv-ease),
+    visibility 0s;
+}
+
+body.platform-tv .cin-tv-queue-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 0 var(--tv-safe-x);
+}
+
+body.platform-tv .cin-tv-queue-title {
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  text-transform: none;
+  color: #ffffff;
+}
+
+body.platform-tv .cin-tv-queue-count {
+  font-size: 12px;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.52);
+  font-variant-numeric: tabular-nums;
+}
+
+body.platform-tv .cin-tv-queue-hint {
+  display: none !important;
+}
+
+body.platform-tv .cin-tv-queue-viewport {
+  overflow: hidden !important;
+  width: 100% !important;
+  padding: 0 !important;
+  margin: 0 !important;
+}
+
+body.platform-tv .cin-tv-queue-track {
+  display: flex !important;
+  flex-direction: row !important;
+  flex-wrap: nowrap !important;
+  gap: 14px !important;
+  overflow: visible !important;
+  width: max-content !important;
+  min-width: 100% !important;
+  margin: 0 !important;
+  padding: 14px var(--tv-safe-x) 16px var(--tv-safe-x) !important;
+  contain: layout style;
+  transition: transform 140ms ease-out;
+}
+
+/* Pure Borderless Floating Cover Cards (1:1 Match with Apple Music tvOS Home!) */
+body.platform-tv .cin-tv-qcard,
+body.platform-tv .cin-tv-qcard:hover,
+body.platform-tv .cin-tv-qcard:focus,
+body.platform-tv .cin-tv-qcard:focus-visible,
+body.platform-tv .cin-tv-qcard:active,
+body.platform-tv .cin-tv-qcard.active {
+  flex: 0 0 124px !important;
+  width: 124px !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: stretch !important;
+  gap: 7px !important;
+  padding: 0 !important;
+  border-radius: 12px !important;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  outline: none !important;
+  transform: none !important;
+  color: #f5f6fa;
+  text-align: left;
+  cursor: pointer;
+  transition: none !important;
+}
+
+body.platform-tv .cin-tv-qcard-art-wrap {
+  position: relative;
+  width: 124px !important;
+  height: 124px !important;
+  aspect-ratio: 1;
+  border-radius: 12px !important;
+  overflow: hidden;
+  background: #12131c;
+  backface-visibility: hidden;
+  box-shadow: none !important;
+  transition: transform 110ms ease-out !important;
+}
+
+body.platform-tv .cin-tv-qcard-art {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+body.platform-tv .cin-tv-qcard-badge {
+  position: absolute;
+  left: 6px;
+  bottom: 6px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 7px;
+  border-radius: 999px;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  background: rgba(12, 13, 19, 0.88);
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+}
+
+body.platform-tv .tv-q-eq {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 1.5px;
+  height: 8px;
+}
+
+body.platform-tv .tv-q-eq i {
+  display: block;
+  width: 2px;
+  height: 8px;
+  border-radius: 1px;
+  background: #ff4d6d;
+  transform-origin: bottom center;
+  transform: scaleY(0.32);
+  animation: none !important;
+  will-change: auto !important;
+}
+
+body.platform-tv.tv-playing .tv-q-eq i:nth-child(1) {
+  height: 45%;
+  transform: none;
+  animation: none !important;
+}
+
+body.platform-tv.tv-playing .tv-q-eq i:nth-child(2) {
+  height: 95%;
+  transform: none;
+  animation: none !important;
+}
+
+body.platform-tv.tv-playing .tv-q-eq i:nth-child(3) {
+  height: 65%;
+  transform: none;
+  animation: none !important;
+}
+
+body.platform-tv .cin-tv-qcard-title {
+  font-size: 12px;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.86);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  padding: 0 2px;
+  transition: color 240ms var(--tv-ease-soft);
+}
+
+body.platform-tv .cin-tv-qcard.active .cin-tv-qcard-title {
+  color: #ff5c7a;
+}
+
+body.platform-tv .cin-tv-qcard-artist {
+  font-size: 10.5px;
+  color: rgba(255, 255, 255, 0.54);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  padding: 0 2px;
+  transition: color 240ms var(--tv-ease-soft);
+}
+
+/* ==========================================================================
+   5. ALBUM & PLAYLIST DETAIL VIEW (CLEAN BORDERLESS APPLE MUSIC tvOS HERO)
+   ========================================================================== */
+body.platform-tv .hero,
+body.platform-tv .hero.artist-hero {
+  display: flex !important;
+  align-items: flex-end !important;
+  gap: 24px !important;
+  background: transparent !important;
+  border: none !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  margin: 4px 0 18px 0 !important;
+  padding: 8px var(--tv-safe-x) 8px var(--tv-safe-x) !important;
+}
+
+body.platform-tv .hero.artist-hero::before,
+body.platform-tv .hero.artist-hero::after {
+  display: none !important;
+}
+
+body.platform-tv .hero-art-wrap {
+  width: 176px !important;
+  height: 176px !important;
+  min-width: 176px !important;
+  border-radius: 12px !important;
+  box-shadow: none !important;
+}
+
+body.platform-tv .hero-art-wrap.round {
+  border-radius: 50% !important;
+}
+
+body.platform-tv .hero-kind {
+  font-size: 10px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.09em !important;
+  color: rgba(255, 255, 255, 0.52) !important;
+  margin-bottom: 4px !important;
+}
+
+body.platform-tv .hero-title {
+  font-size: 24px !important;
+  font-weight: 800 !important;
+  line-height: 1.15 !important;
+  color: #ffffff !important;
+  margin: 0 0 6px !important;
+}
+
+body.platform-tv .hero-sub {
+  font-size: 14px !important;
+  font-weight: 500 !important;
+  color: #ff4d6d !important;
+  margin-bottom: 12px !important;
+}
+
+body.platform-tv .hero-desc,
+body.platform-tv #btn-hero-bio-toggle,
+body.platform-tv #btn-detail-export,
+body.platform-tv #btn-detail-copy-link,
+body.platform-tv #btn-detail-dups,
+body.platform-tv .tr-actions {
+  display: none !important;
+}
+
+body.platform-tv .hero-actions {
+  display: flex !important;
+  gap: 10px !important;
+  padding: 4px 2px !important;
+}
+
+body.platform-tv .hero-actions .btn-primary {
+  height: 36px !important;
+  padding: 0 22px !important;
+  border-radius: 999px !important;
+  background: #ffffff !important;
+  color: #0a0a0c !important;
+  font-size: 13px !important;
+  font-weight: 700 !important;
+  border: none !important;
+}
+
+body.platform-tv .hero-actions .btn-secondary {
+  height: 36px !important;
+  padding: 0 20px !important;
+  border-radius: 999px !important;
+  background: rgba(255, 255, 255, 0.14) !important;
+  color: #ffffff !important;
+  font-size: 13px !important;
+  font-weight: 600 !important;
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+}
+
+body.platform-tv .hero-actions .btn-secondary.tv-focus {
+  background: #ffffff !important;
+  color: #0a0a0c !important;
+}
+
+/* Clean Borderless Wide Track Rows (42px height, border-radius 8px) */
+body.platform-tv .track-row,
+body.platform-tv .queue-item {
+  height: 42px !important;
+  min-height: 42px !important;
+  padding: 0 12px !important;
+  border-radius: 8px !important;
+  border: none !important;
+  transition: transform 110ms ease-out !important;
+}
+
+body.platform-tv .track-row .art-box {
+  width: 30px !important;
+  height: 30px !important;
+  border-radius: 6px !important;
+}
+
+body.platform-tv .tr-title,
+body.platform-tv .track-title,
+body.platform-tv .q-title {
+  font-size: 12.5px !important;
+  font-weight: 600 !important;
+}
+
+body.platform-tv .tr-artist,
+body.platform-tv .track-artist,
+body.platform-tv .q-artist,
+body.platform-tv .tr-dur {
+  font-size: 11px !important;
+}
+
+/* ==========================================================================
+   6. CENTERED APPLE tvOS MODALS, TOGGLE ROWS & D-PAD SLIDERS
+   ========================================================================== */
+body.platform-tv .tv-modal-scrim {
+  display: block;
+  position: fixed;
+  inset: 0;
+  z-index: 405;
+  background: rgba(3, 4, 8, 0.72);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 320ms var(--tv-ease);
+}
+
+body.platform-tv.tv-modal-open .tv-modal-scrim {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+body.platform-tv #transitions-popover,
+body.platform-tv #account-popover {
+  position: fixed !important;
+  top: 50% !important;
+  left: 50% !important;
+  right: auto !important;
+  bottom: auto !important;
+  transform: translate(-50%, -47%) scale(0.95) !important;
+  opacity: 0;
+  width: min(468px, 86vw) !important;
+  max-height: 82vh !important;
+  border-radius: 16px !important;
+  background: rgba(20, 21, 28, 0.97) !important;
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+  box-shadow: none !important;
+  padding: 18px 20px 22px !important;
+  z-index: 420 !important;
+  overflow-y: auto !important;
+  overflow-x: hidden !important;
+  pointer-events: none;
+  transition:
+    transform 320ms var(--tv-ease),
+    opacity 320ms var(--tv-ease) !important;
+}
+
+body.platform-tv #account-popover {
+  width: min(360px, 80vw) !important;
+}
+
+body.platform-tv #transitions-popover.open,
+body.platform-tv #account-popover.open {
+  transform: translate(-50%, -50%) scale(1) !important;
+  opacity: 1;
+  pointer-events: auto !important;
+}
+
+body.platform-tv .tv-pop-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+  padding: 6px 4px 12px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.10);
+  overflow: visible !important;
+}
+
+body.platform-tv .tv-pop-tabs {
+  display: inline-flex;
+  gap: 4px;
+  padding: 3px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  overflow: visible !important;
+}
+
+body.platform-tv .tv-pop-tab {
+  height: 28px;
+  padding: 0 12px;
+  border-radius: 999px;
+  border: none;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.68);
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+body.platform-tv .tv-pop-tab.active {
+  background: rgba(255, 255, 255, 0.18);
+  color: #ffffff;
+}
+
+body.platform-tv .tv-pop-tab.tv-focus,
+body.platform-tv .tv-pop-close.tv-focus {
+  background: #ffffff !important;
+  color: #0a0a0c !important;
+  outline: 2.5px solid #ffffff !important;
+  box-shadow: none !important;
+}
+
+body.platform-tv .tv-pop-close {
+  height: 28px;
+  padding: 0 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.08);
+  color: #ffffff;
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+body.platform-tv #transitions-popover .tv-pop-hidden {
+  display: none !important;
+}
+
+/* Crisp Rounded D-Pad Rows for Toggles, Checkboxes & Sliders inside Modals */
+body.platform-tv #transitions-popover .pop-header,
+body.platform-tv #transitions-popover .pop-toggle-row,
+body.platform-tv #transitions-popover .pop-check,
+body.platform-tv #transitions-popover .pop-section:has(input[type="range"]) {
+  padding: 8px 10px !important;
+  border-radius: 10px !important;
+  transition: transform 110ms ease-out !important;
+}
+
+body.platform-tv #transitions-popover .pop-header.tv-focus,
+body.platform-tv #transitions-popover .pop-toggle-row.tv-focus,
+body.platform-tv #transitions-popover .pop-check.tv-focus,
+body.platform-tv #transitions-popover .pop-section:has(input[type="range"]).tv-focus {
+  background: rgba(255, 255, 255, 0.12) !important;
+  outline: 2.5px solid #ffffff !important;
+  box-shadow: none !important;
+  transform: none !important;
+}
+
+body.platform-tv input[type="checkbox"] {
+  border-radius: 6px !important;
+}
+
+/* Sleek 6px Track Inside Invisible 26px Hit Area + Crisp Centered White Thumb */
+body.platform-tv input[type="range"] {
+  -webkit-appearance: none !important;
+  appearance: none !important;
+  height: 26px !important;
+  background: transparent !important;
+  border: none !important;
+  border-radius: 999px !important;
+  cursor: pointer;
+}
+
+body.platform-tv input[type="range"]::-webkit-slider-runnable-track {
+  height: 6px !important;
+  border-radius: 999px !important;
+  background: rgba(255, 255, 255, 0.22) !important;
+  border: none !important;
+}
+
+body.platform-tv input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none !important;
+  appearance: none !important;
+  width: 16px !important;
+  height: 16px !important;
+  border-radius: 50% !important;
+  background: #ffffff !important;
+  border: none !important;
+  margin-top: -5px !important;
+  box-shadow: none !important;
+  transition: transform 110ms ease-out !important;
+}
+
+body.platform-tv input[type="range"].tv-focus,
+body.platform-tv .pop-section.tv-focus input[type="range"] {
+  box-shadow: none !important;
+}
+
+body.platform-tv input[type="range"].tv-focus::-webkit-slider-thumb,
+body.platform-tv .pop-section.tv-focus input[type="range"]::-webkit-slider-thumb {
+  width: 18px !important;
+  height: 18px !important;
+  margin-top: -6px !important;
+  background: #ffffff !important;
+  outline: 2px solid #ffffff !important;
+  box-shadow: none !important;
+}
+
+body.platform-tv .tv-remote-card {
+  display: block;
+  margin-bottom: 12px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+body.platform-tv .tv-remote-card-title {
+  font-size: 10px;
+  font-weight: 700;
+  color: rgba(255, 255, 255, 0.72);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+body.platform-tv .tv-remote-card-url {
+  margin-top: 3px;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #ffffff;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+body.platform-tv .tv-remote-card-sub {
+  margin-top: 3px;
+  font-size: 11px;
+  color: rgba(255, 255, 255, 0.68);
+}
+
+/* Connect Phone Remote QR Modal */
+@keyframes tvQrScrimIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes tvQrCardIn {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0) scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+body.platform-tv .tv-qr-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 450;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(4, 5, 10, 0.84);
+  animation: tvQrScrimIn 320ms var(--tv-ease) both;
+}
+
+body.platform-tv .tv-qr-modal.hidden {
+  display: none !important;
+}
+
+body.platform-tv .tv-qr-card {
+  width: min(390px, 86vw);
+  padding: 18px 20px;
+  border-radius: 18px;
+  background: rgba(20, 21, 28, 0.97);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 10px;
+  animation: tvQrCardIn 320ms var(--tv-ease) both;
+}
+
+body.platform-tv .tv-qr-head {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 4px 2px;
+}
+
+body.platform-tv .tv-qr-title {
+  font-size: 16px;
+  font-weight: 800;
+  color: #ffffff;
+}
+
+body.platform-tv .tv-qr-close {
+  height: 28px;
+  padding: 0 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(255, 255, 255, 0.10);
+  color: #ffffff;
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+body.platform-tv .tv-qr-close.tv-focus {
+  background: #ffffff !important;
+  color: #0a0a0c !important;
+}
+
+body.platform-tv .tv-qr-svg-wrap {
+  padding: 11px;
+  border-radius: 14px;
+  background: #ffffff;
+  line-height: 0;
+}
+
+body.platform-tv .tv-qr-svg-wrap svg {
+  width: 176px;
+  height: 176px;
+  display: block;
+}
+
+body.platform-tv .tv-qr-url {
+  font-size: 14.5px;
+  font-weight: 700;
+  color: #ffffff;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+body.platform-tv .tv-qr-sub {
+  font-size: 11.5px;
+  line-height: 1.4;
+  color: rgba(255, 255, 255, 0.70);
+}
+
+/* ==========================================================================
+   7. ROUNDED APPLE tvOS FOCUS GLOW (ZERO 90-DEGREE SQUARE OUTLINES!)
+   ========================================================================== */
+body.platform-tv *:focus,
+body.platform-tv *:focus-visible {
+  outline: none !important;
+}
+
+body.platform-tv body:focus,
+body.platform-tv main:focus,
+body.platform-tv aside:focus,
+body.platform-tv section:focus,
+body.platform-tv .shell:focus,
+body.platform-tv .content:focus,
+body.platform-tv #content:focus {
+  outline: none !important;
+  box-shadow: none !important;
+  transform: none !important;
+}
+
+/* All focused controls use smooth rounded box-shadow rings (NEVER sharp square CSS outline!) */
+body.platform-tv .tv-focus:where(:not(body):not(main):not(aside):not(section):not(.shell):not(.content):not(#content):not(.card):not(.qp-row):not(.cin-tv-qcard):not(.tv-pill-tab):not(.tv-mini-capsule):not(.tv-account-pill):not(.tv-cin-timeline):not(.cin-play-btn):not(.tv-cin-like-btn):not(.tv-search-input):not(.icon-btn)) {
+  outline: 2.5px solid #ffffff !important;
+  box-shadow: none !important;
+  transform: scale3d(1.03, 1.03, 1);
+  position: relative;
+  z-index: 30;
+  transition: transform 110ms ease-out !important;
+}
+
+/* Strip ALL outer borders, outlines, and box-shadows from card wrappers (cover art ONLY gets the focus ring!) */
+body.platform-tv .track-carousel-grid > .qp-row:focus,
+body.platform-tv .track-carousel-grid > .qp-row:focus-visible,
+body.platform-tv .track-carousel-grid > .qp-row:hover,
+body.platform-tv .track-carousel-grid > .qp-row:active,
+body.platform-tv .track-carousel-grid > .qp-row.tv-focus,
+body.platform-tv .card:focus,
+body.platform-tv .card:focus-visible,
+body.platform-tv .card:hover,
+body.platform-tv .card:active,
+body.platform-tv .card.tv-focus {
+  outline: none !important;
+  box-shadow: none !important;
+  border: none !important;
+  border-color: transparent !important;
+  background: transparent !important;
+  transform: none !important;
+}
+
+/* Catalog Card Focus Lift (Pure GPU compositor-only ::after opacity ring + scale3d — ZERO outline paint!) */
+body.platform-tv .card {
+  transition: none !important;
+}
+
+body.platform-tv .card.tv-focus {
+  position: relative;
+  z-index: 30;
+}
+
+body.platform-tv .card.tv-focus .card-art {
+  outline: none !important;
+  transform: scale3d(1.045, 1.045, 1) !important;
+}
+
+body.platform-tv .card.tv-focus .card-art::after {
+  opacity: 1 !important;
+}
+
+body.platform-tv .card.tv-focus .card-title {
+  color: #ffffff !important;
+}
+
+body.platform-tv .card.tv-focus .card-sub {
+  color: rgba(255, 255, 255, 0.76) !important;
+}
+
+/* List Rows & Non-Carousel Quick Picks Focus (Explore Top Charts, Track Table, Queue) */
+body.platform-tv .quick-picks-grid > .qp-row.tv-focus,
+body.platform-tv .track-row.tv-focus,
+body.platform-tv .queue-item.tv-focus {
+  background: rgba(255, 255, 255, 0.16) !important;
+  outline: 2.5px solid #ffffff !important;
+  box-shadow: none !important;
+  transform: scale3d(1.015, 1.015, 1) !important;
+  z-index: 25;
+}
+
+body.platform-tv .quick-picks-grid > .qp-row.tv-focus .qp-title,
+body.platform-tv .track-row.tv-focus .tr-title {
+  color: #ffffff !important;
+}
+
+/* Square Cover Track Card Focus (Pure GPU compositor-only ::after opacity ring + scale3d — ZERO outline paint!) */
+body.platform-tv .track-carousel-grid > .qp-row.tv-focus {
+  position: relative;
+  z-index: 30;
+}
+
+body.platform-tv .track-carousel-grid > .qp-row.tv-focus .art-box {
+  outline: none !important;
+  transform: scale3d(1.045, 1.045, 1) !important;
+}
+
+body.platform-tv .track-carousel-grid > .qp-row.tv-focus .art-box::after {
+  opacity: 1 !important;
+}
+
+body.platform-tv .track-carousel-grid > .qp-row.tv-focus .qp-title {
+  color: #ffffff !important;
+}
+
+body.platform-tv .track-carousel-grid > .qp-row.tv-focus .qp-sub {
+  color: rgba(255, 255, 255, 0.76) !important;
+}
+
+/* Pure Borderless Up Next Focus (Direct crisp outline + GPU transform STRICTLY on `.cin-tv-qcard-art-wrap`) */
+body.platform-tv .cin-tv-qcard.tv-focus {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  outline: none !important;
+  transform: none !important;
+  position: relative;
+  z-index: 30;
+}
+
+body.platform-tv .cin-tv-qcard.tv-focus .cin-tv-qcard-art-wrap {
+  outline: 2.5px solid #ffffff !important;
+  outline-offset: 2px !important;
+  transform: translate3d(0, -4px, 0) scale(1.07) !important;
+}
+
+body.platform-tv .cin-tv-qcard.tv-focus .cin-tv-qcard-title {
+  color: #ffffff !important;
+}
+
+body.platform-tv .cin-tv-qcard.tv-focus .cin-tv-qcard-artist {
+  color: rgba(255, 255, 255, 0.78) !important;
+}
+
+/* Tactile Apple tvOS soft press-in on OK/Enter activation (140ms velvet ease) */
+body.platform-tv .tv-pressed {
+  transform: scale(0.97) !important;
+  transition: transform 140ms var(--tv-ease) !important;
+}
+
+body.platform-tv .card.tv-pressed,
+body.platform-tv .track-carousel-grid > .qp-row.tv-pressed,
+body.platform-tv .cin-tv-qcard.tv-pressed {
+  transform: none !important;
+}
+
+body.platform-tv .card.tv-pressed .card-art,
+body.platform-tv .track-carousel-grid > .qp-row.tv-pressed .art-box,
+body.platform-tv .cin-tv-qcard.tv-pressed .cin-tv-qcard-art-wrap {
+  transform: scale(0.97) !important;
+  transition: transform 140ms var(--tv-ease) !important;
+}
+
+/* Auto-fade idle focus outline after 4s inactivity or action confirmation */
+body.platform-tv.tv-focus-idle .tv-focus {
+  outline: none !important;
+  box-shadow: none !important;
+  transform: none !important;
+}
+
+body.platform-tv.tv-focus-idle .card.tv-focus .card-art,
+body.platform-tv.tv-focus-idle .track-carousel-grid > .qp-row.tv-focus .art-box,
+body.platform-tv.tv-focus-idle .cin-tv-qcard.tv-focus .cin-tv-qcard-art-wrap {
+  outline: none !important;
+  transform: none !important;
+}
+
+body.platform-tv.tv-focus-idle .card.tv-focus .card-art::after,
+body.platform-tv.tv-focus-idle .track-carousel-grid > .qp-row.tv-focus .art-box::after {
+  opacity: 0 !important;
+}
+
+/* ── Android TV OTA Auto-Updater Banner & Settings Row (Apple tvOS Dark Pill) ── */
+body.platform-tv #update-banner {
+  position: fixed !important;
+  right: 36px !important;
+  bottom: 28px !important;
+  left: auto !important;
+  top: auto !important;
+  z-index: 995 !important;
+  min-width: 360px !important;
+  max-width: 520px !important;
+  padding: 14px 18px !important;
+  border-radius: 20px !important;
+  background: rgba(18, 20, 28, 0.98) !important;
+  border: 1px solid rgba(255, 255, 255, 0.18) !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+body.platform-tv #update-banner.hidden {
+  display: none !important;
+}
+
+body.platform-tv #update-banner .ub-row {
+  display: flex !important;
+  align-items: center !important;
+  gap: 14px !important;
+}
+
+body.platform-tv #update-banner .ub-title {
+  font-size: 15px !important;
+  font-weight: 700 !important;
+  color: #ffffff !important;
+}
+
+body.platform-tv #update-banner .ub-sub {
+  font-size: 12.5px !important;
+  color: rgba(255, 255, 255, 0.74) !important;
+}
+
+body.platform-tv #ub-action {
+  height: 36px !important;
+  padding: 0 18px !important;
+  border-radius: 999px !important;
+  background: rgba(255, 255, 255, 0.16) !important;
+  color: #ffffff !important;
+  border: 1px solid rgba(255, 255, 255, 0.24) !important;
+  font-size: 13.5px !important;
+  font-weight: 700 !important;
+  white-space: nowrap !important;
+}
+
+body.platform-tv #ub-action.tv-focus,
+body.platform-tv #ub-action:focus-visible {
+  background: #ffffff !important;
+  color: #0b0c10 !important;
+  border-color: #ffffff !important;
+  outline: 2.5px solid #ffffff !important;
+  box-shadow: none !important;
+  transform: scale(1.05) !important;
+}
+
+body.platform-tv #ub-dismiss {
+  width: 34px !important;
+  height: 34px !important;
+  border-radius: 999px !important;
+  background: rgba(255, 255, 255, 0.10) !important;
+  color: rgba(255, 255, 255, 0.85) !important;
+}
+
+body.platform-tv #ub-dismiss.tv-focus,
+body.platform-tv #ub-dismiss:focus-visible {
+  background: #ffffff !important;
+  color: #0b0c10 !important;
+  outline: 2.5px solid #ffffff !important;
+  box-shadow: none !important;
+  transform: scale(1.06) !important;
+}
+
+body.platform-tv .pop-update-row {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 12px !important;
+  margin-top: 12px !important;
+  padding: 12px 14px !important;
+  border-radius: 14px !important;
+  background: rgba(255, 255, 255, 0.06) !important;
+  border: 1px solid rgba(255, 255, 255, 0.10) !important;
+}
+
+body.platform-tv #btn-check-updates {
+  height: 36px !important;
+  padding: 0 16px !important;
+  border-radius: 999px !important;
+  font-size: 13px !important;
+  font-weight: 600 !important;
+}
+
+body.platform-tv #btn-check-updates.tv-focus,
+body.platform-tv #btn-check-updates:focus-visible {
+  background: #ffffff !important;
+  color: #0b0c10 !important;
+  border-color: #ffffff !important;
+  outline: 2.5px solid #ffffff !important;
+  box-shadow: none !important;
+  transform: scale(1.04) !important;
+}
+
+/* ── Android TV Cross-Device Connect Sheet (Centered D-Pad Picker) ── */
+body.platform-tv .connect-popover {
+  top: 50%;
+  left: 50%;
+  right: auto;
+  bottom: auto;
+  width: min(500px, 86vw);
+  max-height: 82vh;
+  padding: 20px;
+  transform: translate(-50%, -48%) scale(0.97);
+  z-index: 1500;
+}
+body.platform-tv .connect-popover.open {
+  transform: translate(-50%, -50%) scale(1);
+}
+body.platform-tv .connect-device-pill {
+  height: 62px;
+  border-radius: 18px;
+}
+body.platform-tv .connect-device-pill.tv-focus,
+body.platform-tv .connect-pull-btn.tv-focus,
+body.platform-tv .connect-detach-btn.tv-focus,
+body.platform-tv .connect-refresh-btn.tv-focus,
+body.platform-tv #pb-connect-btn.tv-focus,
+body.platform-tv #tv-cin-connect.tv-focus {
+  outline: 2.5px solid #ffffff !important;
+  border-color: #ffffff !important;
+  box-shadow: none !important;
+  transform: scale3d(1.03, 1.03, 1) !important;
+}
+
+/* ── Android TV Card Containment (NO content-visibility:auto on scrolling shelves to avoid decode spikes) ── */
+body.platform-tv .card,
+body.platform-tv .qp-row,
+body.platform-tv .track-row,
+body.platform-tv .queue-item {
+  contain: layout style;
+}
+
+body.platform-tv .card-art,
+body.platform-tv .track-carousel-grid > .qp-row .art-box,
+body.platform-tv .cin-tv-qcard-art-wrap {
+  box-shadow: none !important;
+}
+
+/* ── Reclaim GL mtrack VRAM on Mali-G31: Reset Desktop `will-change` Layer Leaks ── */
+body.platform-tv .card,
+body.platform-tv .qp-row,
+body.platform-tv .track-row,
+body.platform-tv .queue-item,
+body.platform-tv .np-art,
+body.platform-tv .pb-progress-fill,
+body.platform-tv .scrubber-fill,
+body.platform-tv .scrubber-thumb,
+body.platform-tv .cin-art,
+body.platform-tv #cin-art {
+  will-change: auto !important;
+}

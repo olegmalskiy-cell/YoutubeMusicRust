@@ -1,0 +1,750 @@
+:root {
+  --bg: #0f0f0f;
+  --accent: #ff0033;
+  --fg: #ffffff;
+  --fg-muted: #b0b0b0;
+  --ar: 180;
+  --ag: 28;
+  --ab: 52;
+  --mini-opacity: 0.96;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  user-select: none;
+  -webkit-user-select: none;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+*::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
+html, body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: transparent !important;
+  color: var(--fg);
+  font-family: "Roboto", "Segoe UI Variable Text", "Segoe UI", "Ubuntu", "Cantarell", "Noto Sans", system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+.hidden { display: none !important; }
+
+button, input, #m-scrubber, .m-vol-wrap {
+  -webkit-app-region: no-drag;
+}
+
+/* Neutralize Ubuntu Yaru GTK orange focus ring & selection highlight cleanly */
+button:focus,
+[tabindex]:focus {
+  outline: none;
+}
+button:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 1.5px rgba(255, 255, 255, 0.45);
+}
+::selection {
+  background: rgba(255, 255, 255, 0.20);
+  color: #ffffff;
+}
+
+.mini-shell {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding: 13px;
+  background: rgba(15, 15, 15, var(--mini-opacity));
+  border-radius: 18px;
+  overflow: hidden;
+  cursor: grab;
+  border: 1px solid rgba(255, 255, 255, 0.10);
+  transition: border-color 300ms ease, background 180ms ease;
+}
+body.winter-vibe .mini-shell {
+  border-color: rgba(196, 224, 255, 0.18);
+}
+.mini-shell:active { cursor: grabbing; }
+
+.mini-ambient {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 18% 50%, rgba(var(--ar), var(--ag), var(--ab), 0.36), transparent 64%),
+    linear-gradient(120deg, rgba(var(--ar), var(--ag), var(--ab), 0.14), rgba(15, 15, 15, 0.92) 72%);
+  transition: background 750ms ease;
+}
+body.winter-vibe .mini-ambient {
+  background:
+    radial-gradient(circle at 18% 50%, rgba(var(--ar), var(--ag), var(--ab), 0.34), transparent 64%),
+    radial-gradient(circle at 86% 14%, rgba(160, 210, 255, 0.14), transparent 56%),
+    linear-gradient(120deg, rgba(18, 26, 38, 0.45), rgba(12, 15, 22, 0.92) 72%);
+}
+
+.mini-winter-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  pointer-events: none;
+  z-index: 1;
+  opacity: 0;
+  transition: opacity 360ms var(--ease-out);
+}
+.mini-winter-canvas.active {
+  opacity: 1;
+}
+body.platform-linux .mini-winter-canvas {
+  display: none !important;
+}
+body.platform-linux .mini-ambient {
+  transition: none !important;
+}
+.linux-snow-overlay.mini {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  z-index: 1;
+  overflow: hidden;
+  contain: strict;
+  opacity: 0;
+  transition: opacity 320ms var(--ease-out);
+}
+.linux-snow-overlay.mini.active {
+  opacity: 1;
+}
+body.oled-black .linux-snow-overlay.mini {
+  display: none !important;
+}
+.linux-snow-overlay.mini .linux-flake {
+  position: absolute;
+  top: -10px;
+  border-radius: 50%;
+  background: rgba(232, 244, 255, var(--flake-alpha, 0.34));
+  pointer-events: none;
+  will-change: transform;
+  animation: miniLinuxFlakeFall var(--flake-dur, 12s) linear var(--flake-delay, 0s) infinite;
+}
+.linux-snow-overlay.mini[data-preset="rainy_window"] .linux-flake {
+  width: 1.5px !important;
+  height: 14px !important;
+  border-radius: 1px;
+  background: rgba(176, 212, 245, 0.32);
+  animation: miniLinuxRainStreak var(--rain-dur, 1.1s) linear var(--rain-delay, 0s) infinite;
+}
+.linux-snow-overlay.mini[data-preset="cyberpunk_neon"] .linux-flake {
+  background: rgba(42, 232, 255, var(--flake-alpha, 0.32));
+  animation-direction: reverse;
+}
+.linux-snow-overlay.mini[data-preset="cyberpunk_neon"] .linux-flake:nth-child(even) {
+  background: rgba(255, 48, 168, var(--flake-alpha, 0.30));
+}
+.linux-snow-overlay.mini[data-preset="aurora_borealis"] .linux-flake {
+  background: rgba(64, 232, 186, var(--flake-alpha, 0.28));
+}
+.linux-snow-overlay.mini[data-preset="aurora_borealis"] .linux-flake:nth-child(even) {
+  background: rgba(112, 152, 255, var(--flake-alpha, 0.26));
+}
+.linux-snow-overlay.mini.paused .linux-flake,
+.linux-snow-overlay.mini:not(.active) .linux-flake {
+  animation-play-state: paused;
+}
+@keyframes miniLinuxFlakeFall {
+  0%   { transform: translate3d(0px, 0px, 0); }
+  50%  { transform: translate3d(var(--flake-drift, 10px), 56vh, 0); }
+  100% { transform: translate3d(0px, 112vh, 0); }
+}
+@keyframes miniLinuxRainStreak {
+  0%   { transform: translate3d(18px, -16px, 0) rotate(14deg); }
+  100% { transform: translate3d(-26px, 112vh, 0) rotate(14deg); }
+}
+
+.mini-art-col {
+  position: relative;
+  z-index: 2;
+  flex-shrink: 0;
+}
+
+.mini-art-box {
+  position: relative;
+  width: 106px;
+  height: 106px;
+  border-radius: 14px;
+  overflow: hidden;
+  background: #1b1b1b;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  contain: paint;
+}
+.mini-art-box.art-wide-mode::before {
+  content: "";
+  position: absolute;
+  inset: -12%;
+  background-image: var(--art-bg-url);
+  background-size: cover;
+  background-position: center;
+  filter: blur(12px) brightness(0.62) saturate(1.18);
+  z-index: 0;
+  pointer-events: none;
+  transform: translateZ(0);
+}
+
+.m-art {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  display: block;
+}
+.mini-art-box.art-wide-mode .m-art {
+  object-fit: contain;
+}
+.m-art.yt-letterbox-wide {
+  clip-path: inset(12.5% 0);
+  transform: scale(1.0);
+}
+.m-art.swap {
+  animation: miniArtSwap 260ms var(--ease-out);
+}
+@keyframes miniArtSwap {
+  from { opacity: 0.45; transform: scale(0.96); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+.m-art-fallback {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(145deg, #1e1e1e, #101010);
+}
+
+.m-blend-dot {
+  position: absolute;
+  bottom: 6px;
+  right: 6px;
+  z-index: 3;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #ff0033;
+  animation: pulse 0.9s ease-in-out infinite alternate;
+}
+@keyframes pulse { from { opacity: 0.45; transform: scale(0.85); } to { opacity: 1; transform: scale(1.1); } }
+
+.mini-body {
+  position: relative;
+  z-index: 2;
+  flex: 1;
+  min-width: 0;
+  height: 106px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+/* Top Row: Track Title + Artist + Window Actions */
+.mini-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.mini-meta {
+  min-width: 0;
+  flex: 1;
+}
+
+.m-title-clip {
+  overflow: hidden;
+  white-space: nowrap;
+  width: 100%;
+}
+.m-title-clip.overflowing {
+  mask-image: linear-gradient(90deg, transparent 0%, #000 8px, #000 calc(100% - 14px), transparent 100%);
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 8px, #000 calc(100% - 14px), transparent 100%);
+}
+
+.m-title {
+  display: inline-block;
+  font-size: 14px;
+  font-weight: 700;
+  color: #ffffff;
+  letter-spacing: -0.01em;
+  will-change: transform;
+}
+.m-title.marquee {
+  padding-right: 12px;
+  animation: miniTitlePingPong var(--marquee-dur, 9s) ease-in-out infinite;
+}
+@keyframes miniTitlePingPong {
+  0%, 14% { transform: translate3d(0, 0, 0); }
+  50%, 64% { transform: translate3d(var(--marquee-dx, -40px), 0, 0); }
+  100% { transform: translate3d(0, 0, 0); }
+}
+
+.m-sub-slot {
+  position: relative;
+  height: 17px;
+  margin-top: 2px;
+  overflow: hidden;
+}
+.m-sub-slot.show-lyric.overflowing {
+  mask-image: linear-gradient(90deg, transparent 0%, #000 8px, #000 calc(100% - 14px), transparent 100%);
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 8px, #000 calc(100% - 14px), transparent 100%);
+}
+
+.m-artist,
+.m-lyric-line {
+  position: absolute;
+  inset: 0;
+  font-size: 12px;
+  line-height: 17px;
+  white-space: nowrap;
+  overflow: hidden;
+  transition: opacity 220ms var(--ease-out), transform 220ms var(--ease-out);
+}
+
+.m-artist {
+  color: var(--fg-muted);
+  text-overflow: ellipsis;
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.m-lyric-line {
+  color: rgba(255, 255, 255, 0.94);
+  font-weight: 500;
+  opacity: 0;
+  transform: translateY(5px);
+  pointer-events: none;
+}
+.m-lyric-text {
+  display: inline-block;
+  white-space: nowrap;
+  padding-right: 12px;
+  will-change: transform;
+}
+
+.m-sub-slot.show-lyric .m-artist {
+  opacity: 0;
+  transform: translateY(-5px);
+}
+
+.m-sub-slot.show-lyric .m-lyric-line {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.m-lyric-line.swap {
+  animation: miniLyricSwap 220ms var(--ease-out);
+}
+
+@keyframes miniLyricSwap {
+  from { opacity: 0.25; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.m-icon-btn.active {
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.14);
+}
+#m-pin-toggle svg {
+  transition: transform 180ms var(--ease-out), opacity 160ms ease;
+}
+#m-pin-toggle:not(.active) {
+  color: rgba(255, 255, 255, 0.56);
+}
+#m-pin-toggle:not(.active) svg {
+  transform: rotate(-32deg);
+  opacity: 0.72;
+}
+#m-pin-toggle.active {
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.16);
+}
+#m-pin-toggle.active svg {
+  transform: rotate(0deg);
+  opacity: 1;
+}
+
+/* Pure OLED Black Mode (Zero ambient glow, crisp hairline edges, transparent outer corners) */
+body.oled-black {
+  --bg: #000000;
+  background: transparent !important;
+}
+body.oled-black .mini-shell {
+  background: #000000;
+  border-color: rgba(255, 255, 255, 0.11);
+}
+body.oled-black .mini-ambient,
+body.oled-black .mini-winter-canvas {
+  display: none !important;
+}
+body.oled-black .mini-art-box {
+  background: #080808;
+  border-color: rgba(255, 255, 255, 0.1);
+}
+body.oled-black .m-art-fallback {
+  background: #080808;
+}
+body.oled-black .m-vol-toast {
+  background: #000000;
+  border-color: rgba(255, 255, 255, 0.2);
+}
+
+.mini-win-actions {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  flex-shrink: 0;
+  margin-top: -3px;
+  margin-right: -4px;
+}
+.mini-win-actions .m-icon-btn.sm {
+  width: 24px;
+  height: 24px;
+}
+
+/* Middle Row: Interactive Progress Bar */
+.mini-progress {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.m-scrub-hit {
+  height: 12px;
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+}
+
+.m-scrub-track {
+  position: relative;
+  width: 100%;
+  height: 3.5px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.22);
+}
+
+.m-scrub-shimmer {
+  position: absolute;
+  inset: 0;
+  border-radius: 999px;
+  opacity: 0;
+  pointer-events: none;
+  background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.65) 50%, transparent 100%);
+  background-size: 42% 100%;
+  background-repeat: no-repeat;
+}
+.m-scrub-track.loading .m-scrub-shimmer {
+  opacity: 1;
+  animation: mShimmer 1.05s linear infinite;
+}
+@keyframes mShimmer {
+  from { background-position: -45% 0; }
+  to { background-position: 145% 0; }
+}
+
+.m-scrub-automix {
+  position: absolute;
+  top: -1px;
+  bottom: -1px;
+  border-radius: 999px;
+  pointer-events: none;
+  background: linear-gradient(90deg, rgba(167, 139, 250, 0.85), rgba(244, 114, 182, 0.88), rgba(251, 191, 36, 0.82));
+  box-shadow: 0 0 8px rgba(167, 139, 250, 0.55);
+  z-index: 1;
+}
+
+.m-scrub-fill {
+  position: absolute;
+  left: 0; top: 0; bottom: 0;
+  width: 100%;
+  border-radius: 999px;
+  background: var(--accent);
+  z-index: 2;
+  transform-origin: left center;
+  transform: scaleX(0);
+  will-change: transform;
+}
+
+.m-scrub-thumb {
+  position: absolute;
+  top: 50%; left: 0;
+  width: 10px; height: 10px;
+  margin-left: -5px;
+  border-radius: 50%;
+  background: #ffffff;
+  transform: translate3d(var(--scrub-x, 0px), -50%, 0);
+  scale: 0;
+  transition: scale 110ms var(--ease-out);
+  will-change: transform;
+  z-index: 3;
+}
+.m-scrub-hit:hover .m-scrub-thumb { scale: 1; }
+
+.m-times {
+  display: flex;
+  justify-content: space-between;
+  font-size: 10.5px;
+  color: rgba(255, 255, 255, 0.68);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Bottom Row: Transport + Like + Wheel Volume */
+.mini-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.m-transport {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.m-right-tools {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.m-vol-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  cursor: default;
+}
+
+.m-vol-toast {
+  position: absolute;
+  bottom: calc(100% + 5px);
+  right: 4px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: rgba(16, 20, 28, 0.95);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  color: #ffffff;
+  font-size: 10.5px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+  opacity: 0;
+  transform: translateY(5px) scale(0.92);
+  transition: opacity 140ms var(--ease-out), transform 160ms var(--ease-out);
+}
+.m-vol-toast.show {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+.m-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: #e6e6e6;
+  cursor: pointer;
+  transition: background 120ms ease, color 120ms ease, transform 110ms var(--ease-out);
+}
+.m-icon-btn.sm { width: 26px; height: 26px; }
+.m-icon-btn:hover { background: rgba(255, 255, 255, 0.14); color: #ffffff; }
+.m-icon-btn:active { transform: scale(0.92); }
+.m-icon-btn.close:hover { background: #c42b1c; color: #ffffff; }
+.m-icon-btn.liked { color: #ffffff; }
+.m-icon-btn.liked svg { fill: #ffffff; }
+
+.m-play-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border: none;
+  border-radius: 50%;
+  background: #ffffff;
+  color: #0f0f0f;
+  cursor: pointer;
+  transition: transform 110ms var(--ease-out), opacity 110ms ease;
+}
+.m-play-btn:hover { opacity: 0.92; transform: scale(1.04); }
+.m-play-btn:active { transform: scale(0.93); }
+.m-spin { animation: mSpin 0.78s linear infinite; }
+@keyframes mSpin { to { transform: rotate(360deg); } }
+
+.m-vol-range {
+  -webkit-appearance: none;
+  width: 54px;
+  height: 3.5px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.25);
+  outline: none;
+  cursor: pointer;
+}
+.m-vol-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 9px; height: 9px;
+  border-radius: 50%;
+  background: #ffffff;
+  cursor: pointer;
+}
+
+/* ── Mini-Player Compact Bar Mode (430x58) ─────────────────────────────────────────── */
+body.mini-mode-bar .mini-shell {
+  padding: 8px 10px;
+  gap: 10px;
+  border-radius: 16px;
+}
+body.mini-mode-bar .mini-art-box {
+  width: 38px;
+  height: 38px;
+  border-radius: 9px;
+}
+body.mini-mode-bar .mini-body {
+  height: 40px;
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+}
+body.mini-mode-bar .mini-top {
+  flex: 1;
+  min-width: 0;
+  align-items: center;
+}
+body.mini-mode-bar .m-title {
+  font-size: 12.5px;
+}
+body.mini-mode-bar .m-sub-slot {
+  height: 15px;
+  margin-top: 0;
+}
+body.mini-mode-bar .m-artist,
+body.mini-mode-bar .m-lyric-line {
+  font-size: 11px;
+  line-height: 15px;
+}
+body.mini-mode-bar .mini-win-actions {
+  margin: 0;
+  order: 3;
+}
+body.mini-mode-bar #m-lyrics-toggle,
+body.mini-mode-bar .m-times,
+body.mini-mode-bar .m-vol-range,
+body.mini-mode-bar #m-like {
+  display: none;
+}
+body.mini-mode-bar .mini-progress {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 6;
+  gap: 0;
+}
+body.mini-mode-bar .m-scrub-hit {
+  height: 5px;
+}
+body.mini-mode-bar .m-scrub-track {
+  height: 2.5px;
+  border-radius: 0;
+}
+body.mini-mode-bar .mini-controls {
+  flex-shrink: 0;
+  gap: 2px;
+}
+body.mini-mode-bar .m-icon-btn {
+  width: 26px;
+  height: 26px;
+}
+body.mini-mode-bar .m-play-btn {
+  width: 28px;
+  height: 28px;
+}
+
+/* ── Mini-Player Cover-Only Square Mode (186x186) ──────────────────────────────────── */
+body.mini-mode-cover .mini-shell {
+  padding: 0;
+  gap: 0;
+  border-radius: 18px;
+}
+body.mini-mode-cover .mini-art-col {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+body.mini-mode-cover .mini-art-box {
+  width: 100%;
+  height: 100%;
+  border-radius: 0;
+  border: none;
+}
+body.mini-mode-cover .mini-body {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  padding: 10px;
+  background: linear-gradient(180deg, rgba(6, 7, 11, 0.80) 0%, rgba(6, 7, 11, 0.34) 45%, rgba(6, 7, 11, 0.90) 100%);
+  opacity: 0;
+  transition: opacity 180ms var(--ease-out);
+  z-index: 5;
+}
+body.mini-mode-cover .mini-shell:hover .mini-body,
+body.mini-mode-cover .mini-shell:focus-within .mini-body {
+  opacity: 1;
+}
+body.mini-mode-cover .mini-top {
+  flex-direction: column-reverse;
+  align-items: stretch;
+  gap: 6px;
+}
+body.mini-mode-cover .mini-win-actions {
+  justify-content: flex-end;
+  margin: 0;
+}
+body.mini-mode-cover #m-lyrics-toggle,
+body.mini-mode-cover .m-times,
+body.mini-mode-cover .m-right-tools {
+  display: none;
+}
+body.mini-mode-cover .mini-controls {
+  justify-content: center;
+}
+body.mini-mode-cover .m-title {
+  font-size: 12.5px;
+  color: #ffffff;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.95), 0 2px 10px rgba(0, 0, 0, 0.82);
+}
+body.mini-mode-cover .m-artist,
+body.mini-mode-cover .m-lyric-line {
+  font-size: 11px;
+  color: rgba(255, 255, 255, 0.92);
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.95), 0 2px 10px rgba(0, 0, 0, 0.82);
+}

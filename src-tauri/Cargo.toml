@@ -1,0 +1,98 @@
+[package]
+name = "ytm-desktop"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+license.workspace = true
+description = "Standalone native Rust + Tauri v2 desktop music player for YouTube Music with Dual-Deck Automix DSP"
+
+[lib]
+name = "ytm_desktop_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[[bin]]
+name = "ytm-desktop"
+path = "src/main.rs"
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = ["image-ico", "image-png", "custom-protocol"] }
+
+# Async runtime, HTTP, WebSocket (Connect Cloud Relay) & YouTube Music Innertube catalog backend
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "sync", "time", "fs", "net"] }
+tokio-tungstenite = { version = "0.24", default-features = false, features = ["connect", "rustls-tls-webpki-roots"] }
+futures-util = { version = "0.3", default-features = false, features = ["sink", "std"] }
+reqwest = { version = "0.12", default-features = false, features = ["http2", "json", "stream", "gzip", "brotli", "socks"] }
+rustypipe = { version = "0.11", default-features = false, features = ["userdata"] }
+
+# Local SQLite metadata cache, bounded LRU artwork cache & dominant color
+rusqlite = { version = "0.32", features = ["bundled"] }
+lru = "0.12"
+image = { version = "0.25", default-features = false, features = ["jpeg", "png", "webp"] }
+base64 = "0.22"
+toml = "0.8"
+
+# AES-256-GCM encrypted local session file & cryptographic hashes
+aes-gcm = "0.10"
+getrandom = "0.2"
+sha1 = "0.10"
+sha2 = "0.10"
+md-5 = "0.10"
+
+# Serialization, URLs, error handling & logging
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+url = "2"
+thiserror = "2"
+anyhow = "1"
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+
+[target.'cfg(not(target_os = "android"))'.dependencies]
+tauri = { version = "2", features = ["tray-icon"] }
+tauri-plugin-global-shortcut = "2"
+tauri-plugin-single-instance = "2"
+tauri-plugin-updater = "2"
+reqwest = { version = "0.12", default-features = false, features = ["default-tls"] }
+rustypipe = { version = "0.11", default-features = false, features = ["default-tls"] }
+midir = "0.10"
+keyring = { version = "3", features = ["windows-native", "apple-native", "sync-secret-service", "crypto-rust"] }
+souvlaki = "0.8"
+discord-rich-presence = "1"
+minisign-verify = "0.3"
+
+[target.'cfg(target_os = "android")'.dependencies]
+reqwest = { version = "0.12", default-features = false, features = ["rustls-tls-webpki-roots"] }
+rustypipe = { version = "0.11", default-features = false, features = ["rustls-tls-webpki-roots"] }
+rquickjs-sys = { version = "0.9", features = ["bindgen"] }
+
+[target.'cfg(windows)'.dependencies]
+webview2-com = "0.39"
+windows-core = "0.62"
+windows = { version = "0.62", features = [
+    "Win32_Foundation",
+    "Win32_Graphics_Dwm",
+    "Win32_Graphics_Gdi",
+    "Win32_Globalization",
+    "Win32_Media_Audio",
+    "Win32_Media_Multimedia",
+    "Win32_Security_Cryptography",
+    "Win32_System_Com",
+    "Win32_System_Com_StructuredStorage",
+    "Win32_System_Diagnostics_ToolHelp",
+    "Win32_System_Memory",
+    "Win32_System_Power",
+    "Win32_System_ProcessStatus",
+    "Win32_System_Threading",
+    "Win32_System_Variant",
+    "Win32_UI_Shell",
+    "Win32_UI_WindowsAndMessaging",
+] }
+
+[target.'cfg(target_os = "linux")'.dependencies]
+libc = "0.2"
+gtk = "0.18"
+gdk = "0.18"
+webkit2gtk = { version = "2.0", features = ["v2_34"] }

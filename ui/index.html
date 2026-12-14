@@ -1,0 +1,1460 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <title>YouTube Music</title>
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="tv.css" />
+</head>
+<body class="winter-vibe">
+  <!-- Sleek Geometric Startup Splash Screen (Removed from DOM right after fade -> 0 KB RAM) -->
+  <div id="startup-splash" class="startup-splash" aria-hidden="true">
+    <div class="splash-glow"></div>
+    <div class="splash-core">
+      <div class="splash-emblem">
+        <svg width="68" height="68" viewBox="0 0 68 68" fill="none" aria-hidden="true">
+          <circle cx="34" cy="34" r="31" fill="#FF0033" />
+          <circle cx="34" cy="34" r="20.5" stroke="#FFFFFF" stroke-width="2.6" opacity="0.92" />
+          <polygon points="28.5,24.5 45,34 28.5,43.5" fill="#FFFFFF" />
+        </svg>
+      </div>
+      <div class="splash-waves" aria-hidden="true">
+        <span></span><span></span><span></span><span></span><span></span>
+      </div>
+      <div class="splash-brand">YouTube Music</div>
+      <div class="splash-bar"><div class="splash-bar-fill"></div></div>
+    </div>
+  </div>
+
+  <div id="top-resize" class="top-resize-strip" aria-hidden="true"></div>
+  <div id="ambient-bg" class="ambient-bg" aria-hidden="true"></div>
+  <div id="app-ambient-tint" class="app-ambient-tint" aria-hidden="true"></div>
+  <canvas id="winter-canvas" class="winter-canvas active" aria-hidden="true"></canvas>
+
+  <!-- Frameless Native Dark Desktop Titlebar (#030303) -->
+  <header id="titlebar" class="titlebar">
+    <div class="tb-left">
+      <button id="btn-sidebar" class="icon-btn" title="Toggle Navigation" aria-label="Toggle Navigation">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+          <path d="M4 7h16M4 12h16M4 17h16" />
+        </svg>
+      </button>
+
+      <button id="btn-brand" class="brand-btn" title="YouTube Music Home">
+        <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="12" cy="12" r="11" fill="#FF0033" />
+          <circle cx="12" cy="12" r="6.8" fill="none" stroke="#FFFFFF" stroke-width="1.4" opacity="0.92" />
+          <polygon points="10.2,8.8 15.8,12 10.2,15.2" fill="#FFFFFF" />
+        </svg>
+        <span class="brand-word">Music</span>
+      </button>
+
+      <div class="history-nav">
+        <button id="btn-nav-back" class="icon-btn sm" title="Back" disabled aria-label="Back">
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3.5L5.5 8 10 12.5"/></svg>
+        </button>
+        <button id="btn-nav-fwd" class="icon-btn sm" title="Forward" disabled aria-label="Forward">
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3.5L10.5 8 6 12.5"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <div class="tb-center" id="tb-drag-left">
+      <div class="search-wrap" id="search-wrap">
+        <svg class="search-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <circle cx="11" cy="11" r="7.5" /><path d="M20 20l-4.2-4.2" />
+        </svg>
+        <input id="search-input" type="text" data-i18n-placeholder="search_placeholder" placeholder="Search songs, artists, or lyrics... (Ctrl+K)" autocomplete="off" spellcheck="false" />
+        <button id="search-clear" class="search-clear hidden" aria-label="Clear search">&times;</button>
+        <div id="search-suggestions" class="suggestions"></div>
+      </div>
+    </div>
+
+    <div class="tb-drag-spacer" id="tb-drag-right"></div>
+
+    <div class="tb-right">
+      <!-- Android TV Built-in Phone Wi-Fi Remote QR Pill (Hidden on Desktop) -->
+      <button type="button" id="tv-remote-pill" class="tv-remote-pill hidden" title="Scan QR Code on iPhone / Android">
+        <span class="tv-remote-dot" aria-hidden="true"></span>
+        <span id="tv-remote-pill-text">Phone QR</span>
+      </button>
+
+      <!-- Pure-Vector Song-Reactive Animated Background Toggle (Zero Emojis) -->
+      <button id="btn-aurora" class="icon-btn aurora-btn active" title="Toggle Animated Song Background" aria-label="Toggle Animated Song Background" aria-pressed="true">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M2.5 14.5c2.8-3.6 5.6-3.6 8.4 0s5.6 3.6 8.4 0l2.2-2.6" />
+          <path d="M2.5 9.5c2.8-3.6 5.6-3.6 8.4 0s5.6 3.6 8.4 0l2.2-2.6" opacity="0.65" />
+          <path d="M4.5 19c2.5-2.6 5-2.6 7.5 0s5 2.6 7.5 0" opacity="0.45" />
+        </svg>
+      </button>
+
+      <!-- Pure-Vector Geometric Winter Vibe Toggle (Zero Emojis) -->
+      <button id="btn-winter" class="icon-btn frost-btn active" title="Toggle Winter Atmosphere" aria-label="Toggle Winter Atmosphere" aria-pressed="true">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="12" y1="2.5" x2="12" y2="21.5" />
+          <line x1="3.77" y1="7.25" x2="20.23" y2="16.75" />
+          <line x1="20.23" y1="7.25" x2="3.77" y2="16.75" />
+          <polyline points="9.5 5 12 7.2 14.5 5" />
+          <polyline points="9.5 19 12 16.8 14.5 19" />
+          <polyline points="5.2 10.6 7.8 9.6 6.8 7" />
+          <polyline points="18.8 13.4 16.2 14.4 17.2 17" />
+          <polyline points="17.2 7 16.2 9.6 18.8 10.6" />
+          <polyline points="6.8 17 7.8 14.4 5.2 13.4" />
+        </svg>
+      </button>
+
+      <!-- Smooth Transitions / Automix Popover Trigger -->
+      <div class="popover-anchor">
+        <button id="btn-transitions" class="pill-btn active" title="Smooth Transitions & Audio Settings">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 17c4 0 5-10 9-10s5 10 9 10" />
+            <path d="M3 7c4 0 5 10 9 10s5-10 9-10" opacity="0.55" />
+          </svg>
+          <span id="transitions-pill-label">Automix 5s</span>
+        </button>
+
+        <div id="transitions-popover" class="popover">
+          <div id="tv-pop-header" class="tv-pop-header">
+            <div class="tv-pop-tabs">
+              <button type="button" class="tv-pop-tab active" data-tvpopmode="automix">Automix &amp; DJ</button>
+              <button type="button" class="tv-pop-tab" data-tvpopmode="settings">Settings</button>
+            </div>
+            <button type="button" id="tv-pop-close" class="tv-pop-close" aria-label="Close">Close</button>
+          </div>
+          <div id="tv-remote-card" class="tv-remote-card hidden">
+            <div class="tv-remote-card-title">iPhone / Browser Wi-Fi Remote</div>
+            <div id="tv-remote-card-url" class="tv-remote-card-url">http://--:8765</div>
+            <div class="tv-remote-card-sub">Scan QR or open this URL on your phone on the same Wi-Fi.</div>
+            <button type="button" id="btn-tv-show-qr" class="pop-mini-btn accent" style="margin-top:8px;">Show QR Code</button>
+          </div>
+          <div class="pop-group-card" data-tv-group="automix">
+          <div class="pop-header">
+            <div>
+              <div class="pop-title">Smooth Transitions</div>
+              <div class="pop-sub">Dual-Deck Equal-Power Blend Engine</div>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="tr-enabled" checked />
+              <span class="slider"></span>
+            </label>
+          </div>
+
+          <div class="pop-section">
+            <div class="pop-label">Transition Mode</div>
+            <div class="segmented segmented-3" id="tr-mode-group">
+              <button data-mode="automix" class="seg-btn active">Automix</button>
+              <button data-mode="drop_mashup" class="seg-btn">Drop Mashup</button>
+              <button data-mode="crossfade" class="seg-btn">Crossfade</button>
+            </div>
+            <div class="pop-hint" id="tr-mode-hint">Melody-aware Smart Automix: skips non-music intros/outros and pre-warms Deck B for seamless Spotify-style blends.</div>
+          </div>
+
+          <div class="pop-section" id="tr-duration-section">
+            <div class="pop-row">
+              <span class="pop-label">Overlap Duration</span>
+              <span class="pop-val" id="tr-dur-val">5.0s</span>
+            </div>
+            <input type="range" id="tr-duration" min="1" max="12" step="0.5" value="5" class="ytm-range" />
+            <div class="range-ticks"><span>1s</span><span>6s</span><span>12s</span></div>
+          </div>
+
+          <div class="pop-toggle-row" id="tr-automix-bass-row" style="margin-bottom:10px;">
+            <div>
+              <div class="pop-toggle-name">DJ Bass-Swap EQ</div>
+              <div class="pop-toggle-sub">Cuts incoming bass until midpoint swap for clean club-style blends</div>
+            </div>
+            <label class="switch sm">
+              <input type="checkbox" id="opt-automix-bass-swap" checked />
+              <span class="slider"></span>
+            </label>
+          </div>
+
+          <div class="pop-section hidden" id="mashup-custom-wrap">
+            <button type="button" id="btn-mashup-custom" class="mashup-custom-toggle" aria-expanded="true">
+              <span>Custom Mashup Tweaks</span>
+              <span class="mashup-custom-summary" id="mashup-custom-summary">12 bars · Drop</span>
+              <svg class="mashup-chevron" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3.5L10.5 8 6 12.5"/></svg>
+            </button>
+            <div id="mashup-custom-body" class="mashup-custom-body open">
+              <div class="mashup-sub-row">
+                <span class="mashup-sub-label">Overlap Length</span>
+                <div class="mini-pills" id="mashup-bars-group">
+                  <button type="button" class="mini-pill" data-mbars="8">8 bars</button>
+                  <button type="button" class="mini-pill active" data-mbars="12">12 bars</button>
+                  <button type="button" class="mini-pill" data-mbars="16">16 bars</button>
+                </div>
+              </div>
+              <div class="mashup-sub-row">
+                <span class="mashup-sub-label">Entry Timing</span>
+                <div class="mini-pills mini-pills-2" id="mashup-entry-group">
+                  <button type="button" class="mini-pill active" data-mentry="early_intro">Early Intro</button>
+                  <button type="button" class="mini-pill" data-mentry="on_beat">On Beat</button>
+                </div>
+              </div>
+              <div class="mashup-sub-row">
+                <span class="mashup-sub-label">Curve Style</span>
+                <div class="mini-pills" id="mashup-curve-group">
+                  <button type="button" class="mini-pill active" data-mcurve="drop_mashup">Drop Mashup</button>
+                  <button type="button" class="mini-pill" data-mcurve="vocal_ride">Vocal Ride</button>
+                  <button type="button" class="mini-pill" data-mcurve="smooth_build">Smooth Build</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div id="automix-cue-readout" class="automix-readout hidden">
+            <div class="automix-readout-row">
+              <div class="amx-badges" id="amx-bpm-keys"></div>
+              <span class="automix-readout-tag" id="amx-bars"></span>
+            </div>
+            <div class="automix-readout-row muted">
+              <span id="amx-cues">Out: -- · In: --</span>
+              <span id="amx-gain"></span>
+            </div>
+          </div>
+
+          <button id="btn-test-transition" class="pop-test-btn" title="Pre-buffer next song and jump right into the transition">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="5 4 15 12 5 20 5 4" />
+              <line x1="19" y1="5" x2="19" y2="19" />
+            </svg>
+            <span id="test-transition-label">Test Transition (-12s)</span>
+          </button>
+
+          <label class="pop-check">
+            <input type="checkbox" id="tr-album-gapless" checked />
+            <span data-i18n="tr_gapless">Preserve gapless flow within same album</span>
+          </label>
+
+          <div class="pop-toggle-row" style="margin-top:8px;">
+            <div>
+              <div class="pop-toggle-name" data-i18n="tr_dj_set">Endless DJ-Set Curator</div>
+              <div class="pop-toggle-sub" data-i18n="tr_dj_set_sub">Rank infinite queue by BPM &amp; Camelot harmony</div>
+            </div>
+            <label class="switch sm">
+              <input type="checkbox" id="opt-dj-set" />
+              <span class="slider"></span>
+            </label>
+          </div>
+
+          <div id="dj-set-vibe-wrap" class="dj-vibe-wrap hidden">
+            <div class="mini-pills mini-pills-4" id="dj-vibe-group">
+              <button type="button" class="mini-pill active" data-djvibe="smooth">Smooth</button>
+              <button type="button" class="mini-pill" data-djvibe="energy_build">Build</button>
+              <button type="button" class="mini-pill" data-djvibe="peak">Peak</button>
+              <button type="button" class="mini-pill" data-djvibe="chill">Chill</button>
+            </div>
+            <button type="button" id="btn-dj-remix-queue" class="dj-remix-btn" title="Immediately re-curate upcoming queue for this vibe">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/><polyline points="21 16 21 21 16 21"/><line x1="15" y1="15" x2="21" y2="21"/><line x1="4" y1="4" x2="9" y2="9"/></svg>
+              <span>Remix Queue</span>
+            </button>
+          </div>
+
+          <div class="pop-divider"></div>
+
+          <div class="pop-section">
+            <div class="pop-row">
+              <span class="pop-label">Playback Speed</span>
+              <span class="pop-val" id="speed-status-val">1x</span>
+            </div>
+            <div class="speed-pills" id="speed-group">
+              <button type="button" class="speed-pill" data-rate="0.75">0.75x</button>
+              <button type="button" class="speed-pill active" data-rate="1">1x</button>
+              <button type="button" class="speed-pill" data-rate="1.25">1.25x</button>
+              <button type="button" class="speed-pill" data-rate="1.5">1.5x</button>
+            </div>
+          </div>
+
+          <div class="pop-section">
+            <div class="pop-row">
+              <span class="pop-label">Sleep Timer</span>
+              <span class="pop-val" id="sleep-status-val">Off</span>
+            </div>
+            <div class="sleep-pills" id="sleep-timer-group">
+              <button type="button" class="sleep-pill active" data-sleep="off">Off</button>
+              <button type="button" class="sleep-pill" data-sleep="15">15m</button>
+              <button type="button" class="sleep-pill" data-sleep="30">30m</button>
+              <button type="button" class="sleep-pill" data-sleep="45">45m</button>
+              <button type="button" class="sleep-pill" data-sleep="60">60m</button>
+              <button type="button" class="sleep-pill" data-sleep="end_of_track">Track End</button>
+            </div>
+          </div>
+          </div>
+
+          <div class="pop-group-card" data-tv-group="settings">
+          <div class="pop-section-title" data-i18n="sec_audio_storage">Audio &amp; Storage</div>
+
+          <div class="pop-toggle-row">
+            <div>
+              <div class="pop-toggle-name" data-i18n="prefer_audio">Prefer Official Studio Audio</div>
+              <div class="pop-toggle-sub" data-i18n="prefer_audio_sub">Auto-switch music videos to album audio</div>
+            </div>
+            <label class="switch sm">
+              <input type="checkbox" id="opt-prefer-audio" checked />
+              <span class="slider"></span>
+            </label>
+          </div>
+
+          <div class="pop-toggle-row">
+            <div>
+              <div class="pop-toggle-name" data-i18n="loudness_norm">Loudness Normalization</div>
+              <div class="pop-toggle-sub" id="opt-norm-sub" data-i18n="loudness_norm_sub">Sound Check equalizes masters to -16 LUFS</div>
+            </div>
+            <label class="switch sm">
+              <input type="checkbox" id="opt-loudness-norm" checked />
+              <span class="slider"></span>
+            </label>
+          </div>
+
+          <div class="pop-toggle-row">
+            <div>
+              <div class="pop-toggle-name">Data Saver Mode</div>
+              <div class="pop-toggle-sub">160px covers, low stream, no prefetch</div>
+            </div>
+            <label class="switch sm">
+              <input type="checkbox" id="opt-data-saver" />
+              <span class="slider"></span>
+            </label>
+          </div>
+
+          <div class="pop-section compact">
+            <div class="pop-row">
+              <span class="pop-label">Audio Quality Preset</span>
+              <span class="pop-val" id="quality-preset-val">High</span>
+            </div>
+            <div class="mini-pills" id="quality-preset-group">
+              <button type="button" class="mini-pill active" data-qpreset="high">High</button>
+              <button type="button" class="mini-pill" data-qpreset="balanced">Balanced</button>
+              <button type="button" class="mini-pill" data-qpreset="data_saver">Data Saver</button>
+            </div>
+          </div>
+
+          <div class="pop-section compact">
+            <div class="pop-row">
+              <span class="pop-label">Codec Preference</span>
+              <span class="pop-val" id="codec-pref-val">Auto</span>
+            </div>
+            <div class="mini-pills" id="codec-pref-group">
+              <button type="button" class="mini-pill active" data-codec="auto">Auto</button>
+              <button type="button" class="mini-pill" data-codec="opus">Opus</button>
+              <button type="button" class="mini-pill" data-codec="aac">AAC</button>
+            </div>
+            <div class="pop-hint">Preferred stream setting within official YouTube player capabilities.</div>
+          </div>
+
+          <div class="pop-section compact">
+            <div class="pop-row">
+              <span class="pop-label">Cache Storage Cap</span>
+              <span class="pop-val" id="cache-size-val">-- MB / 2 GB</span>
+            </div>
+            <div class="speed-pills" id="cache-limit-group">
+              <button type="button" class="speed-pill" data-cachegb="1">1 GB</button>
+              <button type="button" class="speed-pill active" data-cachegb="2">2 GB</button>
+              <button type="button" class="speed-pill" data-cachegb="3">3 GB</button>
+              <button type="button" class="speed-pill" data-cachegb="5">5 GB</button>
+            </div>
+            <button type="button" id="btn-clear-cache" class="pop-cache-clear-btn">Clear Local Cache</button>
+          </div>
+          </div>
+
+          <div class="pop-group-card" data-tv-group="settings">
+          <div class="pop-section-title" data-i18n="sec_appearance">Appearance &amp; System</div>
+
+          <div class="pop-section compact">
+            <div class="pop-row">
+              <span class="pop-label" data-i18n="ui_language">UI Language</span>
+              <div class="mini-pills mini-pills-2" id="ui-lang-group">
+                <button type="button" class="mini-pill" data-uilang="uk">UA</button>
+                <button type="button" class="mini-pill active" data-uilang="en">EN</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="pop-section compact">
+            <div class="pop-row">
+              <span class="pop-label" data-i18n="theme_studio">Atmosphere Theme Studio</span>
+            </div>
+            <div class="theme-preset-grid" id="theme-preset-group">
+              <button type="button" class="theme-chip active" data-preset="winter_frost" data-i18n="theme_winter_frost">Winter Frost</button>
+              <button type="button" class="theme-chip" data-preset="rainy_window" data-i18n="theme_rainy_window">Rainy Window</button>
+              <button type="button" class="theme-chip" data-preset="aurora_borealis" data-i18n="theme_aurora_borealis">Aurora Borealis</button>
+              <button type="button" class="theme-chip" data-preset="cyberpunk_neon" data-i18n="theme_cyberpunk_neon">Cyberpunk Neon</button>
+              <button type="button" class="theme-chip" data-preset="minimal_studio" data-i18n="theme_minimal_studio">Minimal Studio</button>
+              <button type="button" class="theme-chip" data-preset="oled_black" data-i18n="theme_oled_black">OLED Black</button>
+            </div>
+            <div class="pop-inline-actions">
+              <button type="button" id="btn-create-theme-toml" class="pop-mini-btn" data-i18n="theme_toml_create">Create Sample theme.toml</button>
+              <button type="button" id="btn-reload-theme-toml" class="pop-mini-btn" data-i18n="theme_toml_reload">Reload theme.toml</button>
+            </div>
+          </div>
+
+          <div class="pop-section compact">
+            <div class="pop-row">
+              <span class="pop-label" data-i18n="home_sections">Home Sections</span>
+            </div>
+            <div class="home-sec-grid" id="home-sec-toggles">
+              <button type="button" class="sec-toggle-chip active" data-homesec="quick_picks" data-i18n="home_sec_quick_picks">Quick Picks</button>
+              <button type="button" class="sec-toggle-chip active" data-homesec="daily_mixes" data-i18n="home_sec_daily_mixes">Daily Mixes</button>
+              <button type="button" class="sec-toggle-chip active" data-homesec="forgotten_favorites" data-i18n="home_sec_forgotten">Forgotten</button>
+              <button type="button" class="sec-toggle-chip active" data-homesec="discovery_shelves" data-i18n="home_sec_discovery">Discovery</button>
+            </div>
+          </div>
+
+          <div class="pop-section compact">
+            <div class="pop-row">
+              <span class="pop-label" data-i18n="mini_widget">Mini-Player Widget</span>
+              <span class="pop-val" id="mini-opacity-val">96%</span>
+            </div>
+            <div class="mini-pills" id="mini-mode-group">
+              <button type="button" class="mini-pill active" data-minimode="card" data-i18n="mini_mode_card">Card</button>
+              <button type="button" class="mini-pill" data-minimode="bar" data-i18n="mini_mode_bar">Bar</button>
+              <button type="button" class="mini-pill" data-minimode="cover" data-i18n="mini_mode_cover">Cover</button>
+            </div>
+            <input type="range" id="opt-mini-opacity" min="0.6" max="1" step="0.02" value="0.96" class="ytm-range" style="margin-top:6px;" aria-label="Mini-Player Opacity" />
+          </div>
+
+          <div class="pop-section compact">
+            <div class="pop-row">
+              <span class="pop-label" data-i18n="lyrics_latency_offset">Lyrics Sync Offset (Bluetooth / Audio)</span>
+              <span class="pop-val" id="lyrics-offset-ms-val">0 ms</span>
+            </div>
+            <input type="range" id="opt-lyrics-offset-ms" min="-1000" max="1000" step="25" value="0" class="ytm-range" aria-label="Lyrics Sync Offset (Bluetooth / Audio Latency)" />
+          </div>
+
+          <label class="pop-check">
+            <input type="checkbox" id="opt-animated-bg" checked />
+            <span data-i18n="animated_bg">Animated Song Background</span>
+          </label>
+
+          <label class="pop-check">
+            <input type="checkbox" id="opt-oled-black" />
+            <span data-i18n="oled_black">Pure OLED Black Mode</span>
+          </label>
+
+          <label class="pop-check">
+            <input type="checkbox" id="opt-winter-vibe" checked />
+            <span data-i18n="winter_vibe">Winter Frost Atmosphere</span>
+          </label>
+
+          <label class="pop-check">
+            <input type="checkbox" id="opt-close-to-tray" />
+            <span data-i18n="close_to_tray">Close to System Tray on X</span>
+          </label>
+
+          <label class="pop-check pop-check-split">
+            <input type="checkbox" id="opt-discord-rpc" checked />
+            <span data-i18n="discord_rpc">Discord Rich Presence</span>
+            <span id="discord-rpc-status" class="rpc-status-pill">Off</span>
+          </label>
+
+          <div class="pop-section compact">
+            <div class="pop-row">
+              <span class="pop-label" data-i18n="ui_scale">UI Scale</span>
+              <span class="pop-val" id="ui-scale-val">100%</span>
+            </div>
+            <div class="scale-pills" id="ui-scale-group">
+              <button type="button" class="scale-pill" data-uiscale="0.8">80%</button>
+              <button type="button" class="scale-pill" data-uiscale="0.9">90%</button>
+              <button type="button" class="scale-pill active" data-uiscale="1">100%</button>
+              <button type="button" class="scale-pill" data-uiscale="1.1">110%</button>
+              <button type="button" class="scale-pill" data-uiscale="1.25">125%</button>
+              <button type="button" class="scale-pill" data-uiscale="1.5">150%</button>
+            </div>
+          </div>
+          </div>
+
+          <div class="pop-group-card" data-tv-group="settings">
+          <div class="pop-section-title" data-i18n="sec_network_updates">Network &amp; Updates</div>
+
+          <div class="pop-section compact">
+            <div class="pop-row">
+              <span class="pop-label" data-i18n="update_channel">Update Channel</span>
+              <div class="mini-pills mini-pills-2" id="update-channel-group">
+                <button type="button" class="mini-pill active" data-channel="stable" data-i18n="channel_stable">Stable</button>
+                <button type="button" class="mini-pill" data-channel="beta" data-i18n="channel_beta">Beta</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="pop-section compact">
+            <div class="pop-label" data-i18n="proxy_label">Proxy (HTTP / SOCKS5)</div>
+            <div class="pop-input-row">
+              <input id="opt-proxy-url" class="pop-text-input" type="text" placeholder="socks5://127.0.0.1:1080" autocomplete="off" spellcheck="false" />
+              <button type="button" id="btn-apply-proxy" class="pop-mini-btn" data-i18n="proxy_apply">Apply</button>
+            </div>
+          </div>
+
+          <details class="pop-details" id="scrobble-details">
+            <summary class="pop-details-summary">
+              <span data-i18n="sec_scrobbling">Scrobbling</span>
+              <span class="rpc-status-pill" id="scrob-status-pill">Off</span>
+            </summary>
+            <div class="pop-details-body">
+              <label class="pop-check">
+                <input type="checkbox" id="scrob-lb-on" />
+                <span>ListenBrainz</span>
+              </label>
+              <input id="scrob-lb-token" class="pop-text-input" type="password" placeholder="ListenBrainz User Token" autocomplete="off" />
+              <label class="pop-check" style="margin-top:6px;">
+                <input type="checkbox" id="scrob-lfm-on" />
+                <span>Last.fm</span>
+              </label>
+              <input id="scrob-lfm-key" class="pop-text-input" type="text" placeholder="Last.fm API Key" autocomplete="off" />
+              <input id="scrob-lfm-secret" class="pop-text-input" type="password" placeholder="Last.fm API Secret" autocomplete="off" />
+              <input id="scrob-lfm-sk" class="pop-text-input" type="password" placeholder="Last.fm Session Key (sk)" autocomplete="off" />
+              <div class="pop-inline-actions">
+                <button type="button" id="btn-scrob-save" class="pop-mini-btn accent" data-i18n="scrobble_save">Save</button>
+                <button type="button" id="btn-scrob-test-lb" class="pop-mini-btn">Test LB</button>
+                <button type="button" id="btn-scrob-test-lfm" class="pop-mini-btn">Test LFM</button>
+              </div>
+              <div class="pop-hint" id="scrob-queue-hint">Encrypted locally with OS protection.</div>
+            </div>
+          </details>
+
+          <details class="pop-details" id="midi-details">
+            <summary class="pop-details-summary">
+              <span data-i18n="sec_midi">MIDI Controller</span>
+              <span class="rpc-status-pill" id="midi-status-pill">Off</span>
+            </summary>
+            <div class="pop-details-body">
+              <div class="pop-input-row">
+                <select id="midi-port-select" class="pop-select"></select>
+                <button type="button" id="btn-midi-scan" class="pop-mini-btn" data-i18n="midi_refresh">Scan</button>
+              </div>
+              <div class="pop-inline-actions">
+                <button type="button" id="btn-midi-connect" class="pop-mini-btn accent">Connect</button>
+                <button type="button" id="btn-midi-disconnect" class="pop-mini-btn" data-i18n="midi_disconnect">Disconnect</button>
+              </div>
+              <div class="midi-learn-grid" id="midi-learn-group">
+                <button type="button" class="pop-mini-btn" data-midi-act="play_pause">Play/Pause</button>
+                <button type="button" class="pop-mini-btn" data-midi-act="next">Next</button>
+                <button type="button" class="pop-mini-btn" data-midi-act="previous">Prev</button>
+                <button type="button" class="pop-mini-btn" data-midi-act="volume">Volume CC</button>
+                <button type="button" class="pop-mini-btn" data-midi-act="like">Like</button>
+              </div>
+              <div class="pop-hint" id="midi-hint">Connect a MIDI device, click an action, then press a pad or turn a knob.</div>
+            </div>
+          </details>
+
+          <div class="pop-update-row">
+            <div class="pop-update-meta">
+              <span class="pop-version-tag" id="app-version-tag">v1.0.0</span>
+              <span class="pop-update-status" id="update-check-status"></span>
+            </div>
+            <button type="button" id="btn-check-updates" class="pop-update-btn" data-i18n="check_updates">Check for updates</button>
+          </div>
+
+          <div class="pop-hud-row">
+            <div class="pop-telemetry" id="mem-telemetry">RAM: -- MB | Zero YTM Web Tab</div>
+            <button type="button" id="btn-toggle-debug-hud" class="pop-hud-btn" title="Toggle Performance HUD (Ctrl+Shift+D)">HUD</button>
+          </div>
+          </div>
+
+          <div class="pop-group-card" data-tv-group="settings">
+            <div class="pop-row" style="margin-bottom:8px;">
+              <div class="pop-section-title" style="margin:0;" data-i18n="connect_settings_title">Cross-Device Connect</div>
+              <span class="rpc-status-pill" id="connect-settings-status-pill">LAN Only</span>
+            </div>
+            <div class="pop-section compact">
+              <div class="pop-label" data-i18n="connect_device_name">Device Name</div>
+              <input id="opt-connect-device-name" class="pop-text-input" type="text" maxlength="48" placeholder="My Laptop / Living Room TV" autocomplete="off" spellcheck="false" />
+            </div>
+            <div class="pop-section compact">
+              <div class="pop-label" data-i18n="connect_relay_url">Cloud Relay URL (Cloudflare Worker)</div>
+              <div class="pop-input-row">
+                <input id="opt-connect-relay-url" class="pop-text-input" type="text" placeholder="Default built-in E2E relay (or custom URL / off)" autocomplete="off" spellcheck="false" />
+                <button type="button" id="btn-save-connect-settings" class="pop-mini-btn accent" data-i18n="connect_save">Save</button>
+              </div>
+              <div class="pop-hint" data-i18n="connect_settings_hint">Same-Wi-Fi LAN discovery works automatically. Add your free Cloudflare Worker URL to connect across different routers or houses (E2E encrypted).</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Account / Multi-Account Swap Popover -->
+      <div class="popover-anchor">
+        <button id="btn-auth" class="auth-btn">Sign in with Google</button>
+        <div id="account-popover" class="popover compact account-popover">
+          <div class="account-meta">
+            <div id="acc-name" class="pop-title">Google Account</div>
+            <div id="acc-handle" class="pop-sub">Encrypted Multi-Account Vault</div>
+          </div>
+          <button id="btn-swap-account" class="pop-action pop-action-row" type="button" aria-expanded="false">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="17 1 21 5 17 9" />
+              <path d="M3 11V9a4 4 0 0 1 4-4h14" />
+              <polyline points="7 23 3 19 7 15" />
+              <path d="M21 13v2a4 4 0 0 1-4 4H3" />
+            </svg>
+            <span>Swap</span>
+            <span id="swap-count-pill" class="swap-count-pill hidden">1</span>
+            <svg class="swap-chevron" width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3.5L10.5 8 6 12.5"/></svg>
+          </button>
+          <div id="account-swap-panel" class="account-swap-panel hidden">
+            <div id="account-swap-list" class="account-swap-list"></div>
+            <button id="btn-add-account" class="account-add-btn" type="button">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+              <span>Add account</span>
+            </button>
+          </div>
+          <button id="btn-refresh-lib" class="pop-action" type="button">Sync Library Now</button>
+          <button id="btn-sign-out" class="pop-action danger" type="button">Sign out</button>
+        </div>
+      </div>
+
+      <button id="btn-room" class="icon-btn room-btn" data-i18n-title="listen_together" title="Listen Together" aria-label="Listen Together">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="9" cy="8" r="3.2" />
+          <path d="M3 19a6 6 0 0 1 12 0" />
+          <circle cx="17" cy="9" r="2.5" />
+          <path d="M16.5 14.5a4.5 4.5 0 0 1 4.5 4.5" />
+        </svg>
+        <span id="room-badge" class="room-badge hidden">1</span>
+      </button>
+
+      <button id="btn-mini" class="icon-btn" title="Open Mini-Player (Ctrl+Alt+M)" aria-label="Mini-Player">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round">
+          <rect x="2" y="3" width="12" height="10" rx="1.5" />
+          <rect x="7.5" y="7.5" width="4.5" height="3.5" rx="0.6" fill="currentColor" stroke="none" />
+        </svg>
+      </button>
+
+      <span class="tb-sep" aria-hidden="true"></span>
+
+      <div class="win-controls" aria-label="Window controls">
+        <button id="btn-win-min" class="win-btn" title="Minimize" aria-label="Minimize">
+          <svg width="11" height="11" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round">
+            <line x1="2.2" y1="6" x2="9.8" y2="6" />
+          </svg>
+        </button>
+        <button id="btn-win-max" class="win-btn" title="Maximize" aria-label="Maximize">
+          <svg id="icon-win-max" width="11" height="11" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="2" y="2" width="8" height="8" rx="2" />
+          </svg>
+          <svg id="icon-win-restore" width="11" height="11" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" class="hidden">
+            <rect x="1.8" y="3.8" width="6.4" height="6.4" rx="1.6" />
+            <path d="M4.2 3.8V2.9a1.1 1.1 0 0 1 1.1-1.1h3.8a1.1 1.1 0 0 1 1.1 1.1v3.8a1.1 1.1 0 0 1-1.1 1.1h-.9" />
+          </svg>
+        </button>
+        <button id="btn-win-close" class="win-btn close" title="Close" aria-label="Close">
+          <svg width="11" height="11" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round">
+            <path d="M2.6 2.6l6.8 6.8M9.4 2.6l-6.8 6.8" />
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Apple Music tvOS Floating Top Pill Tab Bar + Mini-Player Capsule (Hidden on Desktop) -->
+  <div id="tv-topbar" class="tv-topbar" role="navigation" aria-label="TV Navigation">
+    <div class="tv-brand-anchor" aria-hidden="true">
+      <svg width="20" height="20" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="11" fill="#FF2D55" />
+        <circle cx="12" cy="12" r="6.8" fill="none" stroke="#FFFFFF" stroke-width="1.4" opacity="0.92" />
+        <polygon points="10.2,8.8 15.8,12 10.2,15.2" fill="#FFFFFF" />
+      </svg>
+      <span>Music</span>
+    </div>
+
+    <nav id="tv-pill-nav" class="tv-pill-nav" aria-label="Primary Tabs">
+      <button type="button" class="tv-pill-tab" data-tvtab="search" aria-label="Search">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7.5"/><path d="M20 20l-4.2-4.2"/></svg>
+        <span>Search</span>
+      </button>
+      <button type="button" class="tv-pill-tab active" data-tvtab="home">Home</button>
+      <button type="button" class="tv-pill-tab" data-tvtab="explore">Explore</button>
+      <button type="button" class="tv-pill-tab" data-tvtab="library">Library</button>
+      <button type="button" class="tv-pill-tab" data-tvtab="automix">Automix</button>
+      <button type="button" class="tv-pill-tab" data-tvtab="settings">Settings</button>
+      <button type="button" class="tv-pill-tab" data-tvtab="qr">QR</button>
+    </nav>
+
+    <div id="tv-topbar-right" class="tv-topbar-right">
+      <button type="button" id="tv-mini-capsule" class="tv-mini-capsule hidden" title="Open Now Playing">
+        <img id="tv-mini-art" class="tv-mini-art" alt="" />
+        <span id="tv-mini-eq" class="tv-mini-eq" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span id="tv-mini-title" class="tv-mini-title">Now Playing</span>
+      </button>
+      <button type="button" id="tv-account-pill" class="tv-account-pill" title="Account">
+        <span id="tv-account-avatar" class="tv-account-avatar" aria-hidden="true">G</span>
+        <span id="tv-account-label" class="tv-account-label">Sign in</span>
+      </button>
+    </div>
+  </div>
+  <div id="tv-modal-scrim" class="tv-modal-scrim" aria-hidden="true"></div>
+
+  <!-- Main Workspace: Collapsible Left Sidebar + Content Canvas -->
+  <div class="shell">
+    <div id="tv-nav-scrim" class="tv-nav-scrim" aria-hidden="true"></div>
+    <aside id="sidebar" class="sidebar">
+      <nav class="nav-list">
+        <button class="nav-item active" data-route="home">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3.3 3 10.5v10.2h6.3v-6.4h5.4v6.4H21V10.5L12 3.3z"/></svg>
+          <span class="nav-label" data-i18n="nav_home">Home</span>
+        </button>
+        <button class="nav-item" data-route="explore">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><polygon points="15.5,8.5 13.4,13.4 8.5,15.5 10.6,10.6" fill="currentColor" stroke="none"/></svg>
+          <span class="nav-label" data-i18n="nav_explore">Explore</span>
+        </button>
+        <button class="nav-item" data-route="library">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h10"/><circle cx="18" cy="18" r="2.2" fill="currentColor" stroke="none"/></svg>
+          <span class="nav-label" data-i18n="nav_library">Library</span>
+        </button>
+        <button type="button" class="nav-item tv-only-nav" id="tv-nav-search">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="11" cy="11" r="7.5"/><path d="M20 20l-4.2-4.2"/></svg>
+          <span class="nav-label">Search</span>
+        </button>
+        <button type="button" class="nav-item tv-only-nav" id="tv-nav-qr">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM18 18h3v3h-3zM14 20h2"/></svg>
+          <span class="nav-label">Connect Phone</span>
+        </button>
+        <button type="button" class="nav-item tv-only-nav" id="tv-nav-account">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4.5 20a7.5 7.5 0 0 1 15 0"/></svg>
+          <span class="nav-label" id="tv-nav-account-label">Account</span>
+        </button>
+        <button type="button" class="nav-item tv-only-nav" id="tv-nav-settings">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17c4 0 5-10 9-10s5 10 9 10"/><path d="M3 7c4 0 5 10 9 10s5-10 9-10" opacity="0.55"/></svg>
+          <span class="nav-label">Automix &amp; Audio</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-divider"></div>
+
+      <div class="sidebar-playlists" id="sidebar-playlists">
+        <button class="pl-new-btn hidden" id="btn-new-playlist-sidebar" title="Create a new playlist synced to YouTube Music">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+          <span data-i18n="nav_new_playlist">New playlist</span>
+        </button>
+        <button class="pl-pin hidden" id="pin-liked">
+          <div class="pl-pin-icon liked">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M1 21h4V9H1v12zm22-11c0-1.1-.9-2-2-2h-6.31l.95-4.57.03-.32c0-.41-.17-.79-.44-1.06L14.17 1 7.59 7.59C7.22 7.95 7 8.45 7 9v10c0 1.1.9 2 2 2h9c.83 0 1.54-.5 1.84-1.22l3.02-7.05c.09-.23.14-.47.14-.73v-2z"/></svg>
+          </div>
+          <div class="pl-pin-meta">
+            <div class="pl-pin-title" data-i18n="nav_liked_music">Liked Music</div>
+            <div class="pl-pin-sub" id="pin-liked-sub">Auto playlist</div>
+          </div>
+        </button>
+        <div id="sidebar-user-playlists"></div>
+      </div>
+    </aside>
+
+    <main id="content" class="content" tabindex="0">
+      <div id="view-root" class="view-root"></div>
+    </main>
+    <div id="content-top-fade" class="content-top-fade" aria-hidden="true"></div>
+  </div>
+
+  <!-- Immersive Now Playing / Up Next / Synced Lyrics Drawer (GPU-composited slide) -->
+  <section id="now-playing-view" class="now-playing" aria-hidden="true">
+    <div id="np-ambient" class="np-ambient"></div>
+    <canvas id="aurora-canvas" class="aurora-canvas" width="160" height="90" aria-hidden="true"></canvas>
+    <button id="np-fullscreen" class="icon-btn np-fs-btn" title="Fullscreen Cinema Mode (F / F11)" aria-label="Enter Fullscreen Cinema Mode">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="15 3 21 3 21 9" />
+        <polyline points="9 21 3 21 3 15" />
+        <line x1="21" y1="3" x2="14" y2="10" />
+        <line x1="3" y1="21" x2="10" y2="14" />
+      </svg>
+    </button>
+    <div id="np-inner" class="np-inner">
+      <div class="np-left" id="np-left">
+        <div class="art-spatial-stage np-spatial-stage" id="np-art-stage">
+          <div class="art-backdrop-plane" aria-hidden="true">
+            <div class="art-halo" id="np-art-halo"></div>
+            <div class="art-floor-glow" id="np-art-floor"></div>
+            <div class="art-trail art-trail-2" id="np-art-trail-2"></div>
+            <div class="art-trail art-trail-1" id="np-art-trail-1"></div>
+          </div>
+          <div class="art-tilt-viewport">
+            <div class="np-art-frame" id="np-art-frame">
+              <img id="np-art" class="np-art hidden" alt="Album Art" />
+              <img id="np-art-next" class="np-art art-xfade-next hidden" alt="" />
+              <div id="np-art-fallback" class="np-art-fallback">
+                <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" opacity="0.5"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.5"/></svg>
+              </div>
+              <div class="art-specular" id="np-art-specular" aria-hidden="true"></div>
+              <div id="np-play-ripple" class="art-play-ripple" aria-hidden="true"></div>
+              <div id="np-blend-badge" class="np-blend-badge hidden">AUTOMIX BLENDING</div>
+            </div>
+          </div>
+        </div>
+        <div class="np-meta" id="np-meta">
+          <h2 id="np-title" data-i18n="np_nothing">Nothing Playing</h2>
+          <p id="np-artist" data-i18n="np_pick_song">Pick any real YouTube Music song to start</p>
+          <div id="np-track-badges" class="np-track-badges hidden"></div>
+          <div id="np-version-switch" class="version-switch hidden" role="group" aria-label="Switch audio or video version">
+            <button type="button" class="ver-seg-btn" data-ver-mode="audio" data-i18n="ver_audio">Audio</button>
+            <button type="button" class="ver-seg-btn" data-ver-mode="video" data-i18n="ver_video">Video</button>
+          </div>
+          <div id="np-no-lyrics-note" class="np-no-lyrics-note hidden" data-i18n="np_no_lyrics">No lyrics available for this song</div>
+        </div>
+      </div>
+
+      <div class="np-right">
+        <div class="np-tabs" id="np-tabs">
+          <button class="np-tab active" data-nptab="queue" data-i18n="np_up_next">UP NEXT</button>
+          <button class="np-tab" data-nptab="lyrics" data-i18n="np_lyrics">LYRICS</button>
+          <span class="np-tab-indicator" id="np-tab-indicator" aria-hidden="true"></span>
+        </div>
+        <div id="np-queue-panel" class="np-panel"></div>
+        <div id="np-lyrics-panel" class="np-panel hidden"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Immersive Fullscreen Cinema Listening Mode (F / F11, Esc to exit) -->
+  <section id="cinema-view" class="cinema-view" aria-hidden="true">
+    <div id="cinema-base" class="cinema-base" aria-hidden="true"></div>
+    <div id="tv-cin-mesh" class="tv-cin-mesh" aria-hidden="true">
+      <div class="tv-mesh-blob tv-mesh-b1"></div>
+      <div class="tv-mesh-blob tv-mesh-b2"></div>
+      <div class="tv-mesh-blob tv-mesh-b3"></div>
+    </div>
+    <div id="cinema-vignette" class="cinema-vignette" aria-hidden="true"></div>
+    <div id="cinema-stage" class="cinema-stage">
+      <div class="cinema-left" id="cinema-left">
+        <div class="art-spatial-stage cinema-spatial-stage" id="cin-art-stage">
+          <div class="art-backdrop-plane" aria-hidden="true">
+            <div class="art-halo" id="cin-art-halo"></div>
+            <div class="art-floor-glow" id="cin-art-floor"></div>
+            <div class="art-trail art-trail-2" id="cin-art-trail-2"></div>
+            <div class="art-trail art-trail-1" id="cin-art-trail-1"></div>
+          </div>
+          <div class="art-tilt-viewport">
+            <div id="cin-art-frame" class="cinema-art-frame">
+              <img id="cin-art" class="cinema-art hidden" alt="Album Art" />
+              <img id="cin-art-next" class="cinema-art art-xfade-next hidden" alt="" />
+              <div id="cin-art-fallback" class="np-art-fallback">
+                <svg width="84" height="84" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.15" opacity="0.48"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.5"/></svg>
+              </div>
+              <div class="art-specular" id="cin-art-specular" aria-hidden="true"></div>
+              <div id="cin-play-ripple" class="art-play-ripple" aria-hidden="true"></div>
+              <div id="cin-blend-badge" class="np-blend-badge hidden">AUTOMIX BLENDING</div>
+            </div>
+          </div>
+        </div>
+        <div class="cinema-meta" id="cinema-meta">
+          <div class="tv-cin-title-row">
+            <h1 id="cin-title" data-i18n="np_nothing">Nothing Playing</h1>
+            <button type="button" id="tv-cin-like" class="tv-cin-like-btn" title="Like song" aria-label="Like">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 10v12"/><path d="M15 5.88 14 10h5.83a2 2 0 0 1 1.92 2.56l-2.33 8A2 2 0 0 1 17.5 22H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2.76a2 2 0 0 0 1.79-1.11L12 2a3.13 3.13 0 0 1 3 3.88Z"/></svg>
+            </button>
+          </div>
+          <p id="cin-artist" data-i18n="np_pick_song">Pick any YouTube Music song to start</p>
+          <div id="tv-cin-badges" class="tv-cin-badges"></div>
+          <div id="tv-cin-timeline" class="tv-cin-timeline" role="slider" tabindex="0" aria-label="Seek Track">
+            <div class="tv-cin-bar-track">
+              <div id="tv-cin-bar-fill" class="tv-cin-bar-fill"></div>
+            </div>
+            <div class="tv-cin-times">
+              <span id="tv-cin-elapsed">0:00</span>
+              <span id="tv-cin-remaining">-0:00</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="cinema-right" id="cinema-right">
+        <div id="cin-lyrics-panel" class="cinema-lyrics"></div>
+      </div>
+    </div>
+
+    <!-- Android TV Horizontal Left-to-Right "Up Next" Queue Strip (Down / OK in Cinema Mode) -->
+    <div id="cin-tv-queue" class="cin-tv-queue" aria-hidden="true" role="region" aria-label="Up Next">
+      <div class="cin-tv-queue-head">
+        <span class="cin-tv-queue-title">Up Next</span>
+        <span id="cin-tv-queue-count" class="cin-tv-queue-count"></span>
+        <span class="cin-tv-queue-hint">Left / Right to browse · OK to play · Up / Back to close</span>
+      </div>
+      <div id="cin-tv-queue-viewport" class="cin-tv-queue-viewport">
+        <div id="cin-tv-queue-track" class="cin-tv-queue-track"></div>
+      </div>
+    </div>
+
+    <!-- Auto-Hiding Floating Cinema Controls HUD (fades cleanly after 3.5s inactivity) -->
+    <div id="cinema-hud" class="cinema-hud">
+      <div class="cin-scrub-row">
+        <span id="cin-pos" class="cin-time">0:00</span>
+        <div class="cin-scrub-hit" id="cin-scrubber">
+          <div class="scrub-tip" id="cin-scrub-tip" aria-hidden="true">0:00</div>
+          <div class="cin-scrub-track" id="cin-scrub-track">
+            <div class="scrubber-shimmer"></div>
+            <div class="scrubber-automix-zone hidden" id="cin-automix-zone" aria-hidden="true"></div>
+            <div class="cin-scrub-fill" id="cin-fill"></div>
+            <div class="cin-scrub-thumb" id="cin-thumb"></div>
+          </div>
+        </div>
+        <span id="cin-dur" class="cin-time">0:00</span>
+      </div>
+
+      <div class="cin-controls-row">
+        <div class="cin-hud-left">
+          <button id="cin-like" class="icon-btn" title="Like song" aria-label="Like">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 10v12"/><path d="M15 5.88 14 10h5.83a2 2 0 0 1 1.92 2.56l-2.33 8A2 2 0 0 1 17.5 22H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2.76a2 2 0 0 0 1.79-1.11L12 2a3.13 3.13 0 0 1 3 3.88Z"/></svg>
+          </button>
+          <button id="cin-speed" class="cin-speed-btn" title="Cycle Playback Speed" aria-label="Playback Speed">1x</button>
+          <span id="cin-automix-pill" class="blend-pill hidden">Automix</span>
+        </div>
+
+        <div class="cin-hud-center">
+          <button type="button" id="tv-cin-shuffle" class="icon-btn tv-only-cin-ctrl" title="Shuffle" aria-label="Shuffle">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/><polyline points="21 16 21 21 16 21"/><line x1="15" y1="15" x2="21" y2="21"/><line x1="4" y1="4" x2="9" y2="9"/></svg>
+          </button>
+          <button id="cin-prev" class="icon-btn" title="Previous Track" aria-label="Previous">
+            <svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor"><path d="M6 6h2v12H6zm3.5 6l8.5 6V6z"/></svg>
+          </button>
+          <button id="cin-play" class="cin-play-btn" title="Play / Pause (Space)" aria-label="Play or Pause">
+            <svg id="cin-icon-play" width="21" height="21" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+            <svg id="cin-icon-pause" width="21" height="21" viewBox="0 0 24 24" fill="currentColor" class="hidden"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
+            <svg id="cin-icon-spin" class="spin-ring hidden" width="21" height="21" viewBox="0 0 24 24" fill="none">
+              <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2.4" opacity="0.24" />
+              <path d="M21 12a9 9 0 0 0-9-9" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" />
+            </svg>
+          </button>
+          <button id="cin-next" class="icon-btn" title="Next Track" aria-label="Next">
+            <svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></svg>
+          </button>
+          <button type="button" id="tv-cin-repeat" class="icon-btn tv-only-cin-ctrl" title="Repeat" aria-label="Repeat">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>
+          </button>
+          <button type="button" id="tv-cin-automix" class="icon-btn tv-only-cin-ctrl" title="Automix & Transitions" aria-label="Automix">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17c4 0 5-10 9-10s5 10 9 10"/><path d="M3 7c4 0 5 10 9 10s5-10 9-10" opacity="0.55"/></svg>
+          </button>
+          <button type="button" id="tv-cin-lyrics-btn" class="icon-btn tv-only-cin-ctrl active" title="Toggle Lyrics" aria-label="Toggle Lyrics">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><line x1="4" y1="6.5" x2="18" y2="6.5"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17.5" x2="13" y2="17.5"/></svg>
+          </button>
+          <button type="button" id="tv-cin-queue-btn" class="icon-btn tv-only-cin-ctrl" title="Up Next Queue" aria-label="Up Next Queue">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M4 6h16M4 12h12M4 18h10"/><polygon points="18 13 22 16 18 19" fill="currentColor" stroke="none"/></svg>
+          </button>
+          <button type="button" id="tv-cin-connect" class="icon-btn tv-only-cin-ctrl connect-trigger-btn" title="Connect Devices" aria-label="Connect Devices">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 17H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-1"/><polygon points="12 15 17 21 7 21 12 15" fill="currentColor" stroke="none"/></svg>
+            <span class="connect-live-dot hidden" aria-hidden="true"></span>
+          </button>
+        </div>
+
+        <div class="cin-hud-right">
+          <button id="cin-connect-btn" class="icon-btn sm connect-trigger-btn" title="Connect to a device" aria-label="Connect Devices">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M5 17H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-1"/><polygon points="12 15 17 21 7 21 12 15" fill="currentColor" stroke="none"/></svg>
+            <span class="connect-live-dot hidden" aria-hidden="true"></span>
+          </button>
+
+          <div class="cin-vol-wrap" id="cin-vol-wrap" title="Scroll wheel to adjust volume">
+            <button id="cin-mute" class="icon-btn sm" title="Mute (M)" aria-label="Mute">
+              <svg id="cin-vol-on" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+              <svg id="cin-vol-off" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" class="hidden"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>
+            </button>
+            <input id="cin-volume" type="range" min="0" max="1" step="0.01" value="0.85" class="ytm-range cin-vol-range" aria-label="Volume" />
+          </div>
+
+          <button id="cin-toggle-lyrics" class="icon-btn sm active" title="Toggle Lyrics Panel" aria-label="Toggle Lyrics" aria-pressed="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="4" y1="6.5" x2="18" y2="6.5" />
+              <line x1="4" y1="12" x2="20" y2="12" />
+              <line x1="4" y1="17.5" x2="13" y2="17.5" />
+            </svg>
+          </button>
+
+          <button id="cin-toggle-aurora" class="icon-btn sm aurora-btn active" title="Toggle Animated Song Background" aria-label="Toggle Animated Song Background" aria-pressed="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M2.5 14.5c2.8-3.6 5.6-3.6 8.4 0s5.6 3.6 8.4 0l2.2-2.6" />
+              <path d="M2.5 9.5c2.8-3.6 5.6-3.6 8.4 0s5.6 3.6 8.4 0l2.2-2.6" opacity="0.65" />
+            </svg>
+          </button>
+
+          <button id="cin-exit" class="icon-btn sm" title="Exit Fullscreen (Esc)" aria-label="Exit Fullscreen">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="4 14 10 14 10 20" />
+              <polyline points="20 10 14 10 14 4" />
+              <line x1="14" y1="10" x2="21" y2="3" />
+              <line x1="3" y1="21" x2="10" y2="14" />
+            </svg>
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Persistent Full-Width Clickable Authentic YouTube Music Bottom Player Bar -->
+  <footer class="player-bar" id="player-bar" title="Click bar to toggle Now Playing & Lyrics">
+    <!-- Top-Edge Scrubber -->
+    <div class="scrubber-hit" id="pb-scrubber">
+      <div class="scrub-tip" id="pb-scrub-tip" aria-hidden="true">0:00</div>
+      <div class="scrubber-track" id="pb-scrubber-track">
+        <div class="scrubber-shimmer"></div>
+        <div class="scrubber-automix-zone hidden" id="pb-automix-zone" aria-hidden="true"></div>
+        <div class="scrubber-fill" id="pb-fill"></div>
+        <div class="scrubber-thumb" id="pb-thumb"></div>
+      </div>
+    </div>
+
+    <div class="pb-left">
+      <button id="pb-prev" class="icon-btn" title="Previous Track (Shift+Left)" aria-label="Previous">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M6 6h2v12H6zm3.5 6l8.5 6V6z"/></svg>
+      </button>
+      <button id="pb-play" class="play-circle" title="Play / Pause (Space)" aria-label="Play or Pause">
+        <svg id="pb-icon-play" width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+        <svg id="pb-icon-pause" width="22" height="22" viewBox="0 0 24 24" fill="currentColor" class="hidden"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
+        <svg id="pb-icon-spin" class="spin-ring hidden" width="22" height="22" viewBox="0 0 24 24" fill="none">
+          <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2.2" opacity="0.22" />
+          <path d="M21 12a9 9 0 0 0-9-9" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" />
+        </svg>
+      </button>
+      <button id="pb-next" class="icon-btn" title="Next Track (Shift+Right)" aria-label="Next">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></svg>
+      </button>
+      <span class="pb-time" id="pb-time">0:00 / 0:00</span>
+    </div>
+
+    <div class="pb-center">
+      <div class="pb-art-wrap" id="pb-open-np">
+        <img id="pb-art" class="pb-art hidden" alt="" />
+        <img id="pb-art-next" class="pb-art art-xfade-next hidden" alt="" />
+        <div id="pb-art-fallback" class="pb-art-fallback">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.2"/></svg>
+        </div>
+      </div>
+
+      <div class="pb-track-meta" id="pb-meta-open-np">
+        <div class="pb-track-title" id="pb-title">YouTube Music</div>
+        <div class="pb-track-sub" id="pb-artist">Select a song to start playing</div>
+      </div>
+
+      <button id="pb-like" class="icon-btn" title="Like song" aria-label="Like">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 10v12"/><path d="M15 5.88 14 10h5.83a2 2 0 0 1 1.92 2.56l-2.33 8A2 2 0 0 1 17.5 22H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2.76a2 2 0 0 0 1.79-1.11L12 2a3.13 3.13 0 0 1 3 3.88Z"/></svg>
+      </button>
+
+      <button id="pb-add-playlist" class="icon-btn" title="Add to playlist..." aria-label="Add to playlist">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h14M4 12h10M4 18h10"/><path d="M18 13v8M14 17h8"/></svg>
+      </button>
+
+      <button id="pb-copy-link" class="icon-btn" title="Copy track link" aria-label="Copy track link">
+        <svg id="pb-copy-icon-link" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+        <svg id="pb-copy-icon-check" class="hidden" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+      </button>
+
+      <span id="pb-blend-pill" class="blend-pill hidden">Blending</span>
+      <span id="pb-room-guest-pill" class="room-guest-pill hidden" data-i18n="room_host_pill">Host controls playback</span>
+    </div>
+
+    <div class="pb-right">
+      <button id="pb-norm-btn" class="pb-norm-pill active" title="Toggle Loudness Normalization (-14 LUFS)" aria-label="Loudness Normalization" aria-pressed="true">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round">
+          <line x1="4" y1="14" x2="4" y2="20" />
+          <line x1="9" y1="8" x2="9" y2="20" />
+          <line x1="15" y1="11" x2="15" y2="20" />
+          <line x1="20" y1="5" x2="20" y2="20" />
+        </svg>
+        <span id="pb-norm-label">Norm</span>
+      </button>
+
+      <button id="pb-speed-pill" class="pb-speed-pill hidden" title="Playback Speed (Click to reset to 1x)" aria-label="Playback Speed">1.25x</button>
+
+      <button id="pb-connect-btn" class="pb-connect-btn connect-trigger-btn" type="button" title="Connect to a device" aria-label="Connect Devices" aria-expanded="false">
+        <svg class="pb-connect-ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M5 17H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-1" />
+          <polygon points="12 15 17 21 7 21 12 15" fill="currentColor" stroke="none" />
+        </svg>
+        <span class="connect-live-dot hidden" id="pb-connect-dot" aria-hidden="true"></span>
+        <span id="pb-connect-label" class="pb-connect-label hidden"></span>
+      </button>
+
+      <div class="vol-wrap" id="pb-vol-wrap" title="Scroll wheel to adjust volume">
+        <div id="pb-vol-toast" class="vol-toast">85%</div>
+        <button id="pb-mute" class="icon-btn" title="Mute (M)" aria-label="Mute">
+          <svg id="vol-icon-on" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+          <svg id="vol-icon-off" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="hidden"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>
+        </button>
+        <input id="pb-volume" type="range" min="0" max="1" step="0.01" value="0.85" class="ytm-range vol-range" aria-label="Volume" />
+      </div>
+
+      <button id="pb-repeat" class="icon-btn" title="Repeat: Off" aria-label="Repeat">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>
+      </button>
+
+      <button id="pb-shuffle" class="icon-btn" title="Shuffle: Off" aria-label="Shuffle">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/><polyline points="21 16 21 21 16 21"/><line x1="15" y1="15" x2="21" y2="21"/><line x1="4" y1="4" x2="9" y2="9"/></svg>
+      </button>
+
+      <button id="pb-fullscreen" class="icon-btn" title="Fullscreen Cinema Mode (F / F11)" aria-label="Fullscreen Cinema Mode">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="15 3 21 3 21 9" />
+          <polyline points="9 21 3 21 3 15" />
+          <line x1="21" y1="3" x2="14" y2="10" />
+          <line x1="3" y1="21" x2="10" y2="14" />
+        </svg>
+      </button>
+
+      <button id="pb-np-toggle" class="icon-btn np-chevron" title="Now Playing, Queue & Lyrics (Q / L)" aria-label="Now Playing">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 15 12 9 6 15"/></svg>
+      </button>
+    </div>
+  </footer>
+
+  <!-- iOS AirPlay-Style Floating Cross-Device Connect Picker (Zero Blur, 60 FPS) -->
+  <section id="connect-popover" class="popover connect-popover" role="dialog" aria-modal="false" aria-hidden="true" aria-label="Connect Devices">
+    <div class="connect-sheet-head">
+      <div class="connect-head-art-wrap">
+        <img id="connect-head-art" class="connect-head-art hidden" alt="" />
+        <div id="connect-head-art-fb" class="connect-head-art-fb" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+        </div>
+      </div>
+      <div class="connect-head-meta">
+        <div id="connect-head-title" class="connect-head-title">Not Playing</div>
+        <div id="connect-head-sub" class="connect-head-sub">This Device</div>
+      </div>
+      <span id="connect-head-eq" class="connect-eq paused" aria-hidden="true"><i></i><i></i><i></i></span>
+      <button type="button" id="connect-btn-refresh" class="connect-refresh-btn" title="Refresh devices" aria-label="Refresh devices">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+      </button>
+    </div>
+    <div class="connect-section-bar">
+      <span class="connect-section-lbl" data-i18n="connect_devices_title">Devices</span>
+      <span id="connect-relay-pill" class="connect-relay-pill">LAN Only</span>
+    </div>
+    <div id="connect-device-list" class="connect-device-list"></div>
+    <div id="connect-sheet-foot" class="connect-sheet-foot"></div>
+  </section>
+
+  <!-- Right-Click Track Context Menu -->
+  <div id="ctx-menu" class="ctx-menu" role="menu" aria-hidden="true">
+    <button class="ctx-item" data-ctx="start-radio">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="2.2" fill="currentColor" stroke="none"/><path d="M8.5 15.5a5 5 0 0 1 0-7"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M5.6 18.4a9 9 0 0 1 0-12.8"/><path d="M18.4 5.6a9 9 0 0 1 0 12.8"/></svg>
+      <span>Start Radio</span>
+    </button>
+    <button class="ctx-item" data-ctx="play-next">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 4 15 12 5 20 5 4"/><line x1="19" y1="5" x2="19" y2="19"/></svg>
+      <span>Play Next</span>
+    </button>
+    <button class="ctx-item" data-ctx="add-queue">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M4 6h16M4 12h10M4 18h10M18 12v8M14 16h8"/></svg>
+      <span>Add to Queue</span>
+    </button>
+    <button class="ctx-item" data-ctx="add-playlist">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M11 6h9M11 12h9M11 18h6"/><path d="M5 6v6M2 9h6"/></svg>
+      <span>Add to playlist...</span>
+    </button>
+    <button class="ctx-item danger hidden" id="ctx-remove-pl" data-ctx="remove-playlist">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/></svg>
+      <span>Remove from playlist</span>
+    </button>
+    <button class="ctx-item" data-ctx="like">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M7 10v12"/><path d="M15 5.88 14 10h5.83a2 2 0 0 1 1.92 2.56l-2.33 8A2 2 0 0 1 17.5 22H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2.76a2 2 0 0 0 1.79-1.11L12 2a3.13 3.13 0 0 1 3 3.88Z"/></svg>
+      <span id="ctx-like-label">Like</span>
+    </button>
+    <div class="ctx-sep"></div>
+    <button class="ctx-item" data-ctx="go-artist">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M5 20a7 7 0 0 1 14 0"/></svg>
+      <span>Go to Artist</span>
+    </button>
+    <button class="ctx-item" data-ctx="go-album">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.5"/></svg>
+      <span>Go to Album</span>
+    </button>
+    <div class="ctx-sep"></div>
+    <button class="ctx-item" data-ctx="copy-link">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+      <span>Copy Track Link</span>
+    </button>
+  </div>
+
+  <!-- Right-Click User Playlist Context Menu -->
+  <div id="pl-ctx-menu" class="ctx-menu" role="menu" aria-hidden="true">
+    <button class="ctx-item" data-plctx="play">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+      <span>Play Playlist</span>
+    </button>
+    <button class="ctx-item" data-plctx="copy-link">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+      <span>Copy Link</span>
+    </button>
+    <button class="ctx-item" data-plctx="rename">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4Z"/></svg>
+      <span>Rename Playlist...</span>
+    </button>
+    <div class="ctx-sep"></div>
+    <button class="ctx-item danger" data-plctx="delete">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/></svg>
+      <span>Delete Playlist</span>
+    </button>
+  </div>
+
+  <!-- Frosted "Add to playlist..." Picker Popover -->
+  <div id="add-to-pl-popover" class="atp-popover" role="dialog" aria-hidden="true">
+    <div class="atp-head">
+      <div class="atp-title">Add to playlist</div>
+      <div class="atp-track-name" id="atp-track-name"></div>
+    </div>
+    <input id="atp-filter" class="atp-filter" type="text" placeholder="Filter playlists..." autocomplete="off" spellcheck="false" />
+    <button id="atp-create-new" class="atp-create-btn">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+      <span>Create new playlist</span>
+    </button>
+    <div id="atp-list" class="atp-list"></div>
+  </div>
+
+  <!-- Sleek Dark Frosted Modals (Create / Rename / Delete Playlist) -->
+  <div id="modal-backdrop" class="modal-backdrop" aria-hidden="true">
+    <div id="create-pl-modal" class="modal-card hidden" role="dialog" aria-modal="true">
+      <h3 class="modal-title" id="create-pl-modal-title">New playlist</h3>
+      <p class="modal-sub" id="create-pl-modal-sub">Synced directly to your YouTube Music account.</p>
+      <label class="modal-label" for="create-pl-title">Title</label>
+      <input id="create-pl-title" class="modal-input" type="text" placeholder="Give your playlist a name" maxlength="150" autocomplete="off" />
+      <label class="modal-label" for="create-pl-desc">Description (optional)</label>
+      <textarea id="create-pl-desc" class="modal-textarea" rows="2" placeholder="Add an optional description" maxlength="500"></textarea>
+      <div class="modal-label">Privacy</div>
+      <div class="segmented modal-privacy" id="create-pl-privacy">
+        <button type="button" data-privacy="PRIVATE" class="seg-btn active">Private</button>
+        <button type="button" data-privacy="UNLISTED" class="seg-btn">Unlisted</button>
+        <button type="button" data-privacy="PUBLIC" class="seg-btn">Public</button>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn-secondary modal-cancel">Cancel</button>
+        <button type="button" class="btn-primary" id="create-pl-submit">Create</button>
+      </div>
+    </div>
+
+    <div id="rename-pl-modal" class="modal-card hidden" role="dialog" aria-modal="true">
+      <h3 class="modal-title">Rename playlist</h3>
+      <label class="modal-label" for="rename-pl-input">Playlist title</label>
+      <input id="rename-pl-input" class="modal-input" type="text" placeholder="New playlist title" maxlength="150" autocomplete="off" />
+      <div class="modal-actions">
+        <button type="button" class="btn-secondary modal-cancel">Cancel</button>
+        <button type="button" class="btn-primary" id="rename-pl-submit">Save</button>
+      </div>
+    </div>
+
+    <div id="delete-pl-modal" class="modal-card hidden" role="dialog" aria-modal="true">
+      <h3 class="modal-title">Delete playlist?</h3>
+      <p class="modal-sub" id="delete-pl-desc">This will permanently remove this playlist from your YouTube Music account.</p>
+      <div class="modal-actions">
+        <button type="button" class="btn-secondary modal-cancel">Cancel</button>
+        <button type="button" class="btn-danger" id="delete-pl-submit">Delete</button>
+      </div>
+    </div>
+
+    <!-- Global Instant Local Library Search Palette (Ctrl+Shift+F) -->
+    <div id="local-search-modal" class="modal-card modal-palette hidden" role="dialog" aria-modal="true" aria-label="Local Library Search">
+      <div class="ls-head">
+        <svg class="ls-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <circle cx="11" cy="11" r="7.5" /><path d="M20 20l-4.2-4.2" />
+        </svg>
+        <input id="local-search-input" class="ls-input" type="text" placeholder="Search your library, playlists, albums &amp; history..." autocomplete="off" spellcheck="false" />
+        <span class="ls-kbd">Ctrl+Shift+F</span>
+      </div>
+      <div id="local-search-results" class="ls-results"></div>
+      <div class="ls-foot">
+        <span>Enter: Play / Open</span>
+        <span>Shift+Enter: Add to Up Next</span>
+        <span>Esc: Close</span>
+      </div>
+    </div>
+
+    <!-- Smart Dynamic Playlist Builder Modal -->
+    <div id="smart-pl-modal" class="modal-card modal-smart hidden" role="dialog" aria-modal="true" aria-label="Smart Playlist">
+      <h3 class="modal-title" id="smart-pl-modal-title">New Smart Playlist</h3>
+      <p class="modal-sub">Automatically evaluates rules across your local library, liked songs &amp; play history.</p>
+      <label class="modal-label" for="smart-pl-name">Name</label>
+      <input id="smart-pl-name" class="modal-input" type="text" placeholder="e.g. Cardio 130+ BPM" maxlength="100" autocomplete="off" />
+      <label class="modal-label" for="smart-pl-desc">Description (optional)</label>
+      <input id="smart-pl-desc" class="modal-input" type="text" placeholder="Short description" maxlength="180" autocomplete="off" />
+      <div class="smart-rule-grid">
+        <div>
+          <label class="modal-label" for="smart-pl-min-plays">Min Plays</label>
+          <input id="smart-pl-min-plays" class="modal-input" type="number" min="0" max="999" placeholder="Any" />
+        </div>
+        <div>
+          <label class="modal-label" for="smart-pl-min-bpm">Min BPM</label>
+          <input id="smart-pl-min-bpm" class="modal-input" type="number" min="45" max="240" placeholder="Any" />
+        </div>
+        <div>
+          <label class="modal-label" for="smart-pl-max-bpm">Max BPM</label>
+          <input id="smart-pl-max-bpm" class="modal-input" type="number" min="45" max="240" placeholder="Any" />
+        </div>
+      </div>
+      <label class="modal-label" for="smart-pl-query">Title / Artist / Album Contains</label>
+      <input id="smart-pl-query" class="modal-input" type="text" placeholder="Optional keyword filter" maxlength="100" autocomplete="off" />
+      <div class="smart-row-split">
+        <label class="pop-check" style="margin:0;">
+          <input type="checkbox" id="smart-pl-liked" />
+          <span>Liked songs only</span>
+        </label>
+        <div class="smart-sort-wrap">
+          <span class="modal-label" style="margin:0;">Sort</span>
+          <select id="smart-pl-sort" class="smart-select">
+            <option value="most_played">Most Played</option>
+            <option value="recent">Recently Played</option>
+            <option value="bpm_desc">BPM High to Low</option>
+            <option value="bpm_asc">BPM Low to High</option>
+            <option value="title">Title A-Z</option>
+          </select>
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn-secondary modal-cancel">Cancel</button>
+        <button type="button" class="btn-primary" id="smart-pl-submit">Save Smart Playlist</button>
+      </div>
+    </div>
+
+    <!-- Playlist Duplicate Detector Modal -->
+    <div id="duplicates-modal" class="modal-card modal-dups hidden" role="dialog" aria-modal="true" aria-label="Playlist Duplicates">
+      <h3 class="modal-title">Duplicate Tracks</h3>
+      <p class="modal-sub" id="dup-modal-sub">Scanning playlist for exact and canonical duplicates...</p>
+      <div id="dup-modal-list" class="dup-list"></div>
+      <div class="modal-actions">
+        <button type="button" class="btn-secondary modal-cancel">Close</button>
+        <button type="button" class="btn-danger hidden" id="dup-remove-submit">Remove Selected Duplicates</button>
+      </div>
+    </div>
+
+    <!-- Lightweight Listen Together WebSocket Room Modal -->
+    <div id="room-modal" class="modal-card hidden" role="dialog" aria-modal="true" aria-label="Listen Together">
+      <h3 class="modal-title" data-i18n="room_title">Listen Together</h3>
+      <p class="modal-sub" data-i18n="room_sub">Lightweight peer-synced room over WebSocket (0% idle CPU when disconnected).</p>
+      <label class="modal-label" for="room-relay-url">WebSocket Relay URL</label>
+      <input id="room-relay-url" class="modal-input" type="text" placeholder="wss://ntfy.sh (default) or custom ws relay" autocomplete="off" spellcheck="false" />
+      <label class="modal-label" for="room-code-input">Room Code</label>
+      <div class="pop-input-row" style="margin-bottom:10px;">
+        <input id="room-code-input" class="modal-input" style="margin:0;flex:1;" type="text" placeholder="e.g. YTM-4829" maxlength="32" autocomplete="off" spellcheck="false" />
+        <button type="button" class="btn-secondary" id="btn-room-copy" data-i18n="room_copy">Copy Code</button>
+      </div>
+      <div id="room-status-box" class="room-status-box">Not connected</div>
+      <div class="modal-actions">
+        <button type="button" class="btn-secondary modal-cancel">Close</button>
+        <button type="button" class="btn-secondary hidden" id="btn-room-leave" data-i18n="room_leave">Leave Room</button>
+        <button type="button" class="btn-secondary" id="btn-room-join" data-i18n="room_join">Join Room</button>
+        <button type="button" class="btn-primary" id="btn-room-host" data-i18n="room_host">Host Room</button>
+      </div>
+    </div>
+
+    <!-- Local .lrc / Enhanced .lrc Lyrics Import Modal -->
+    <div id="import-lrc-modal" class="modal-card hidden" role="dialog" aria-modal="true" aria-label="Import Synced Lyrics">
+      <h3 class="modal-title" id="import-lrc-title" data-i18n="lyrics_import_title">Import Synced Lyrics (.lrc)</h3>
+      <p class="modal-sub" id="import-lrc-sub" data-i18n="lyrics_import_sub">Load a .lrc / Enhanced .lrc file or paste timestamped lines for this track.</p>
+      <div class="pop-input-row" style="margin-bottom:10px;align-items:center;">
+        <button type="button" class="btn-secondary" id="import-lrc-choose-btn" data-i18n="lyrics_import_choose">Choose .lrc file...</button>
+        <span id="import-lrc-file-name" class="import-lrc-filename"></span>
+      </div>
+      <textarea id="import-lrc-textarea" class="modal-textarea import-lrc-textarea" rows="8" placeholder="[00:12.50]Paste .lrc or Enhanced .lrc timestamps here..." spellcheck="false"></textarea>
+      <div class="modal-actions">
+        <button type="button" class="btn-danger hidden" id="import-lrc-clear-btn" data-i18n="lyrics_import_clear">Remove Custom .lrc</button>
+        <button type="button" class="btn-secondary modal-cancel">Cancel</button>
+        <button type="button" class="btn-primary" id="import-lrc-submit" data-i18n="lyrics_import_save">Save &amp; Sync</button>
+      </div>
+    </div>
+  </div>
+  <input id="import-lrc-file-input" type="file" class="hidden" accept=".lrc,.txt" />
+
+  <!-- Subtle Export Format Popover & Hidden Playlist Import Input -->
+  <div id="export-popover" class="ctx-menu export-popover" role="menu" aria-hidden="true">
+    <button type="button" class="ctx-item" data-export-fmt="json">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+      <span>Export as JSON</span>
+    </button>
+    <button type="button" class="ctx-item" data-export-fmt="csv">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="3" y1="15" x2="21" y2="15"/><line x1="9" y1="3" x2="9" y2="21"/></svg>
+      <span>Export as CSV</span>
+    </button>
+    <button type="button" class="ctx-item" data-export-fmt="m3u8">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+      <span>Export as M3U8</span>
+    </button>
+  </div>
+  <input id="import-file-input" type="file" class="hidden" accept=".json,.csv,.m3u8,.m3u" />
+
+  <!-- Live Playlist Import Progress Banner -->
+  <div id="import-progress-banner" class="import-banner hidden" role="status" aria-live="polite">
+    <div class="imp-row">
+      <span class="imp-title" id="imp-title">Importing playlist...</span>
+      <span class="imp-count" id="imp-count">0 / 0</span>
+    </div>
+    <div class="imp-sub" id="imp-sub">Matching tracks on YouTube Music</div>
+    <div class="ub-progress-track"><div id="imp-progress-fill" class="ub-progress-fill"></div></div>
+  </div>
+
+  <!-- Lightweight Off-Screen Official YouTube IFrame Dual-Deck Stage -->
+  <div id="yt-deck-stage" class="yt-deck-stage" aria-hidden="true">
+    <div id="yt-deck-a"></div>
+    <div id="yt-deck-b"></div>
+  </div>
+
+  <!-- Frosted Cryptographically Signed In-App Update Banner (Zero Emojis) -->
+  <div id="update-banner" class="update-banner hidden" role="status" aria-live="polite">
+    <div class="ub-row">
+      <div class="ub-icon" aria-hidden="true">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+          <polyline points="7 10 12 15 17 10" />
+          <line x1="12" y1="15" x2="12" y2="3" />
+        </svg>
+      </div>
+      <div class="ub-copy">
+        <div class="ub-title" id="ub-title">Update available</div>
+        <div class="ub-sub" id="ub-sub">Signed release ready to install</div>
+      </div>
+      <button type="button" id="ub-action" class="ub-action-btn">Update &amp; Restart</button>
+      <button type="button" id="ub-dismiss" class="icon-btn sm ub-dismiss-btn" title="Dismiss" aria-label="Dismiss update banner">
+        <svg width="12" height="12" viewBox="0 0 12 12" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
+          <path d="M2 2l8 8M10 2L2 10" />
+        </svg>
+      </button>
+    </div>
+    <div id="ub-progress-wrap" class="ub-progress-wrap hidden">
+      <div class="ub-progress-track">
+        <div id="ub-progress-fill" class="ub-progress-fill"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Floating Debug Performance HUD (Ctrl+Shift+D — 0% Overhead When Closed) -->
+  <aside id="debug-hud" class="debug-hud hidden" aria-label="Debug Performance HUD">
+    <div class="dh-head">
+      <span class="dh-title">PERF HUD</span>
+      <span class="dh-flags" id="dh-flags"></span>
+      <button type="button" id="dh-close" class="dh-close" title="Close (Ctrl+Shift+D)" aria-label="Close HUD">&times;</button>
+    </div>
+    <div class="dh-ram-row">
+      <div class="dh-ram-vals">
+        <span class="dh-total" id="dh-ram-total">-- MB</span>
+        <span class="dh-sub" id="dh-ram-split">Rust -- · WV --</span>
+      </div>
+      <svg id="dh-spark" class="dh-spark" viewBox="0 0 120 26" preserveAspectRatio="none" aria-hidden="true">
+        <polyline id="dh-spark-line" fill="none" stroke="#5eead4" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" points="" />
+      </svg>
+    </div>
+    <div class="dh-grid">
+      <div class="dh-k">WASAPI</div><div class="dh-v" id="dh-wasapi">--</div>
+      <div class="dh-k">RMS / Sil</div><div class="dh-v" id="dh-rms">--</div>
+      <div class="dh-k">Live BPM</div><div class="dh-v" id="dh-bpm">--</div>
+      <div class="dh-k">Deck / Wake</div><div class="dh-v" id="dh-deck">--</div>
+      <div class="dh-k">Automix</div><div class="dh-v" id="dh-automix">--</div>
+      <div class="dh-k">Discord</div><div class="dh-v" id="dh-discord">--</div>
+      <div class="dh-k">Cache</div><div class="dh-v" id="dh-cache">--</div>
+    </div>
+  </aside>
+
+  <!-- Android TV Connect Phone Remote QR Modal (Hidden on Desktop) -->
+  <div id="tv-qr-modal" class="tv-qr-modal hidden" role="dialog" aria-modal="true" aria-hidden="true">
+    <div class="tv-qr-card">
+      <div class="tv-qr-head">
+        <div class="tv-qr-title">Connect Phone Remote</div>
+        <button type="button" id="tv-qr-close" class="tv-qr-close" aria-label="Close">Close</button>
+      </div>
+      <div id="tv-qr-svg-wrap" class="tv-qr-svg-wrap"></div>
+      <div id="tv-qr-url" class="tv-qr-url">http://--:8765</div>
+      <div class="tv-qr-sub">Scan with your iPhone or Android camera on the same Wi-Fi to browse Home picks, search songs, control playback, or sign in with Google.</div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="i18n.js"></script>
+  <script src="tv-nav.js"></script>
+  <script src="winter.js"></script>
+  <script src="aurora.js"></script>
+  <script src="player.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

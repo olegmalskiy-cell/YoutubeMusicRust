@@ -1,0 +1,26 @@
+# Rust / Cargo build outputs
+target/
+Cargo.lock
+
+# Release binaries & staging artifacts
+dist/
+release/
+
+# Signing keys & local secrets (NEVER commit private keys!)
+*.key
+*.pem
+*.p12
+*.pfx
+.env
+.env.*
+
+# Node / frontend tooling
+node_modules/
+
+# OS & editor artifacts
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+.vscode/
+.idea/

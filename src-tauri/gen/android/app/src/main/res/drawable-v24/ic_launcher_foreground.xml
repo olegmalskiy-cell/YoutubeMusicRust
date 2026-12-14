@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Subtle outer crimson sonic halo -->
+    <path
+        android:fillColor="#22FF1744"
+        android:pathData="M54,20a34,34 0 1,0 0,68a34,34 0 1,0 0,-68z" />
+    <!-- Primary vibrant crimson-to-coral sonic disc -->
+    <path android:pathData="M54,25a29,29 0 1,0 0,58a29,29 0 1,0 0,-58z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:startX="28"
+                android:startY="26"
+                android:endX="82"
+                android:endY="82"
+                android:type="linear">
+                <item android:color="#FF1744" android:offset="0.0" />
+                <item android:color="#FF4D2E" android:offset="0.52" />
+                <item android:color="#FF2A70" android:offset="1.0" />
+            </gradient>
+        </aapt:attr>
+    </path>
+    <!-- Crisp inner acoustic pulse ring -->
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#E6FFFFFF"
+        android:strokeWidth="2.1"
+        android:pathData="M54,34.5a19.5,19.5 0 1,0 0,39a19.5,19.5 0 1,0 0,-39z" />
+    <!-- Subtle inner vinyl groove arc -->
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#59FFFFFF"
+        android:strokeWidth="1.2"
+        android:pathData="M30,54a24,24 0 0,1 24,-24" />
+    <!-- Sharp centered pure-white play triangle -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M47.8,43.2c0,-1.1 1.2,-1.8 2.2,-1.2l18.2,10.8c0.9,0.5 0.9,1.9 0,2.4L50,66c-1,0.6 -2.2,-0.1 -2.2,-1.2V43.2z" />
+</vector>

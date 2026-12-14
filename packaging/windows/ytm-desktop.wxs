@@ -1,0 +1,45 @@
+<!-- WiX Toolset v4/v5 MSI Installer Definition for YouTube Music Desktop -->
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs">
+  <Package
+    Name="YouTube Music"
+    Manufacturer="YouTube Music Desktop Contributors"
+    Version="1.0.0.0"
+    UpgradeCode="9F47A63B-34D2-476D-9B3F-14D8C0E7A201"
+    Scope="perUser">
+
+    <MajorUpgrade DowngradeErrorMessage="A newer version of YouTube Music is already installed." />
+    <MediaTemplate EmbedCab="yes" CompressionLevel="high" />
+
+    <Icon Id="AppIcon" SourceFile="..\..\src-tauri\icons\icon.ico" />
+    <Property Id="ARPPRODUCTICON" Value="AppIcon" />
+
+    <StandardDirectory Id="LocalAppDataFolder">
+      <Directory Id="INSTALLFOLDER" Name="YouTube Music Desktop">
+        <Component Id="MainExecutable" Guid="B5D9E102-8C40-44C4-AF33-3F26A6F31E84">
+          <File Id="YtmDesktopExe" Source="..\..\target\release\ytm-desktop.exe" KeyPath="yes" />
+        </Component>
+      </Directory>
+    </StandardDirectory>
+
+    <StandardDirectory Id="ProgramMenuFolder">
+      <Directory Id="ApplicationProgramsFolder" Name="YouTube Music">
+        <Component Id="StartMenuShortcut" Guid="29F6F58C-9E3A-4AF2-B9B5-248C2DF6D777">
+          <Shortcut
+            Id="YtmDesktopStartShortcut"
+            Name="YouTube Music"
+            Description="Native Rust + Tauri v2 Desktop Client for YouTube Music"
+            Target="[INSTALLFOLDER]ytm-desktop.exe"
+            WorkingDirectory="INSTALLFOLDER"
+            Icon="AppIcon" />
+          <RemoveFolder Id="RemoveProgramsFolder" On="uninstall" />
+          <RegistryValue Root="HKCU" Key="Software\YouTubeMusicDesktop" Name="installed" Type="integer" Value="1" KeyPath="yes" />
+        </Component>
+      </Directory>
+    </StandardDirectory>
+
+    <Feature Id="ProductFeature" Title="YouTube Music Desktop" Level="1">
+      <ComponentRef Id="MainExecutable" />
+      <ComponentRef Id="StartMenuShortcut" />
+    </Feature>
+  </Package>
+</Wix>

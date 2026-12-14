@@ -1,0 +1,12 @@
+name = "ytm-connect-relay"
+main = "src/worker.js"
+compatibility_date = "2025-09-01"
+
+[durable_objects]
+bindings = [
+  { name = "CONNECT_ROOM", class_name = "ConnectRoom" }
+]
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["ConnectRoom"]
