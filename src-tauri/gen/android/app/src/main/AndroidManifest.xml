@@ -19,7 +19,6 @@
         <activity
             android:configChanges="orientation|keyboardHidden|keyboard|screenSize|locale|smallestScreenSize|screenLayout|uiMode"
             android:launchMode="singleTask"
-            android:screenOrientation="landscape"
             android:banner="@drawable/tv_banner"
             android:label="@string/main_activity_title"
             android:name=".MainActivity"

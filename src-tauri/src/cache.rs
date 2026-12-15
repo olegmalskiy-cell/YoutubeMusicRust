@@ -1,10 +1,10 @@
 use crate::models::{
-    AlbumSummary, AppSettings, ArtistStat, ArtistSummary, CacheStats, CollectionDetail,
-    CustomThemeOverrides, DailyMix, ExploreFeed, HomeFeed, LibraryFeed, ListeningStats,
-    LocalSearchResults, LyricsData, NewReleaseItem, PersistedPlaybackSession, PlayHistoryEntry,
-    PlaylistSummary, RecentQueueSnapshot, SmartPlaylistDef, SmartPlaylistRule, Track,
-    TrackAudioFeatures, TrackSegments, TrackStat, default_ambient_palette, default_ambient_rgb,
-    sanitize_audio_codec_pref,
+    AiHistoryEntry, AlbumSummary, AppSettings, ArtistStat, ArtistSummary, CacheStats,
+    CollectionDetail, CustomThemeOverrides, DailyMix, ExploreFeed, HomeFeed, LibraryFeed,
+    ListeningStats, LocalSearchResults, LyricsData, NewAiHistoryEntry, NewReleaseItem,
+    PersistedPlaybackSession, PlayHistoryEntry, PlaylistSummary, RecentQueueSnapshot,
+    SmartPlaylistDef, SmartPlaylistRule, Track, TrackAudioFeatures, TrackSegments, TrackStat,
+    default_ambient_palette, default_ambient_rgb, sanitize_audio_codec_pref,
     sanitize_audio_quality_preset, sanitize_cache_limit_gb, sanitize_mini_mode,
     sanitize_mini_opacity, sanitize_playback_rate, sanitize_proxy_url, sanitize_theme_preset,
     sanitize_ui_lang, sanitize_ui_scale, sanitize_update_channel,
@@ -205,6 +205,20 @@ impl AppCache {
             );
             CREATE INDEX IF NOT EXISTS idx_scrobble_queue_retry
                 ON scrobble_queue (next_retry_at ASC, id ASC);
+            CREATE TABLE IF NOT EXISTS ai_history (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                created_at TEXT NOT NULL,
+                feature_type TEXT NOT NULL,
+                input_summary TEXT NOT NULL,
+                input_payload_json TEXT NOT NULL,
+                result_summary TEXT NOT NULL,
+                result_json TEXT NOT NULL,
+                status TEXT NOT NULL,
+                confidence REAL,
+                provider_used TEXT
+            );
+            CREATE INDEX IF NOT EXISTS idx_ai_history_id_desc
+                ON ai_history (id DESC);
             DROP TABLE IF EXISTS palette_cache;
             DROP TABLE IF EXISTS palette_cache_v2;
             DROP TABLE IF EXISTS liked_tracks;
@@ -2755,6 +2769,260 @@ fn sanitize_audio_features(feat: &mut TrackAudioFeatures) {
     }
 }
 
+impl AppCache {
+    // ── AI Mood DJ & Track Analyzer Local History (SQLite — Lab 4 Base + Offline Queue) ──
+
+    pub fn ai_history_list(&self, limit: usize) -> anyhow::Result<Vec<AiHistoryEntry>> {
+        let cap = limit.clamp(1, 200) as i64;
+        let conn = self.db.lock().unwrap_or_else(|e| e.into_inner());
+        let mut stmt = conn.prepare(
+            "SELECT id, created_at, feature_type, input_summary, input_payload_json,
+                    result_summary, result_json, status, confidence, provider_used
+             FROM ai_history
+             ORDER BY id DESC
+             LIMIT ?1",
+        )?;
+        let rows = stmt
+            .query_map(params![cap], row_to_ai_history_entry)?
+            .filter_map(Result::ok)
+            .collect();
+        Ok(rows)
+    }
+
+    pub fn ai_history_get(&self, id: i64) -> anyhow::Result<Option<AiHistoryEntry>> {
+        let conn = self.db.lock().unwrap_or_else(|e| e.into_inner());
+        let item = conn
+            .query_row(
+                "SELECT id, created_at, feature_type, input_summary, input_payload_json,
+                        result_summary, result_json, status, confidence, provider_used
+                 FROM ai_history
+                 WHERE id = ?1",
+                params![id],
+                row_to_ai_history_entry,
+            )
+            .optional()?;
+        Ok(item)
+    }
+
+    pub fn ai_history_save(&self, entry: &NewAiHistoryEntry) -> anyhow::Result<AiHistoryEntry> {
+        let feature = normalize_ai_feature_type(&entry.feature_type)?;
+        let status = normalize_ai_status(&entry.status)?;
+        let input_summary = entry.input_summary.trim().to_string();
+        if input_summary.is_empty() {
+            return Err(anyhow::anyhow!("input_summary cannot be empty"));
+        }
+        let result_summary = entry.result_summary.trim().to_string();
+        let result_json = if entry.result_json.trim().is_empty() {
+            "{}".to_string()
+        } else {
+            entry.result_json.trim().to_string()
+        };
+        let input_payload_json = if entry.input_payload_json.trim().is_empty() {
+            "{}".to_string()
+        } else {
+            entry.input_payload_json.trim().to_string()
+        };
+        if status == "готово" {
+            validate_ready_ai_result(&result_summary, &result_json)?;
+        }
+        let created_at = iso_utc_now();
+        let confidence = entry.confidence.filter(|v| v.is_finite());
+        let provider_used = entry
+            .provider_used
+            .as_deref()
+            .map(str::trim)
+            .filter(|s| !s.is_empty())
+            .map(str::to_string);
+
+        let conn = self.db.lock().unwrap_or_else(|e| e.into_inner());
+        conn.execute(
+            "INSERT INTO ai_history (
+                created_at, feature_type, input_summary, input_payload_json,
+                result_summary, result_json, status, confidence, provider_used
+             ) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9)",
+            params![
+                created_at,
+                feature,
+                input_summary,
+                input_payload_json,
+                result_summary,
+                result_json,
+                status,
+                confidence,
+                provider_used,
+            ],
+        )?;
+        let id = conn.last_insert_rowid();
+        Ok(AiHistoryEntry {
+            id,
+            created_at,
+            feature_type: feature.to_string(),
+            input_summary,
+            input_payload_json,
+            result_summary,
+            result_json,
+            status: status.to_string(),
+            confidence,
+            provider_used,
+        })
+    }
+
+    pub fn ai_history_queue_offline(
+        &self,
+        feature_type: &str,
+        input_summary: &str,
+        input_payload_json: &str,
+    ) -> anyhow::Result<AiHistoryEntry> {
+        let entry = NewAiHistoryEntry {
+            feature_type: feature_type.to_string(),
+            input_summary: input_summary.to_string(),
+            input_payload_json: input_payload_json.to_string(),
+            result_summary: "Очікує відправлення (офлайн-черга)".to_string(),
+            result_json: "{}".to_string(),
+            status: "очікує".to_string(),
+            confidence: None,
+            provider_used: None,
+        };
+        self.ai_history_save(&entry)
+    }
+
+    pub fn ai_history_update_result(
+        &self,
+        id: i64,
+        result_summary: &str,
+        result_json: &str,
+        status: &str,
+        confidence: Option<f64>,
+        provider_used: Option<&str>,
+    ) -> anyhow::Result<Option<AiHistoryEntry>> {
+        let norm_status = normalize_ai_status(status)?;
+        let clean_summary = result_summary.trim();
+        let clean_json = if result_json.trim().is_empty() {
+            "{}"
+        } else {
+            result_json.trim()
+        };
+        if norm_status == "готово" {
+            validate_ready_ai_result(clean_summary, clean_json)?;
+        }
+        let clean_conf = confidence.filter(|v| v.is_finite());
+        let clean_prov = provider_used
+            .map(str::trim)
+            .filter(|s| !s.is_empty())
+            .map(str::to_string);
+
+        let conn = self.db.lock().unwrap_or_else(|e| e.into_inner());
+        let changed = conn.execute(
+            "UPDATE ai_history
+             SET result_summary = ?1, result_json = ?2, status = ?3,
+                 confidence = ?4, provider_used = ?5
+             WHERE id = ?6",
+            params![clean_summary, clean_json, norm_status, clean_conf, clean_prov, id],
+        )?;
+        if changed == 0 {
+            return Ok(None);
+        }
+        let updated = conn
+            .query_row(
+                "SELECT id, created_at, feature_type, input_summary, input_payload_json,
+                        result_summary, result_json, status, confidence, provider_used
+                 FROM ai_history
+                 WHERE id = ?1",
+                params![id],
+                row_to_ai_history_entry,
+            )
+            .optional()?;
+        Ok(updated)
+    }
+
+    pub fn ai_history_delete(&self, id: i64) -> anyhow::Result<bool> {
+        let conn = self.db.lock().unwrap_or_else(|e| e.into_inner());
+        let rows = conn.execute("DELETE FROM ai_history WHERE id = ?1", params![id])?;
+        Ok(rows > 0)
+    }
+
+    pub fn ai_history_clear(&self) -> anyhow::Result<usize> {
+        let conn = self.db.lock().unwrap_or_else(|e| e.into_inner());
+        let rows = conn.execute("DELETE FROM ai_history", [])?;
+        Ok(rows)
+    }
+}
+
+fn row_to_ai_history_entry(row: &rusqlite::Row<'_>) -> rusqlite::Result<AiHistoryEntry> {
+    Ok(AiHistoryEntry {
+        id: row.get(0)?,
+        created_at: row.get(1)?,
+        feature_type: row.get(2)?,
+        input_summary: row.get(3)?,
+        input_payload_json: row.get(4)?,
+        result_summary: row.get(5)?,
+        result_json: row.get(6)?,
+        status: row.get(7)?,
+        confidence: row.get(8)?,
+        provider_used: row.get(9)?,
+    })
+}
+
+fn normalize_ai_feature_type(raw: &str) -> anyhow::Result<&'static str> {
+    match raw.trim().to_ascii_lowercase().as_str() {
+        "recommend" => Ok("recommend"),
+        "analyze_track" => Ok("analyze_track"),
+        other => Err(anyhow::anyhow!("Unsupported AI feature_type: {other}")),
+    }
+}
+
+fn normalize_ai_status(raw: &str) -> anyhow::Result<&'static str> {
+    match raw.trim().to_lowercase().as_str() {
+        "готово" | "done" | "ready" => Ok("готово"),
+        "очікує" | "pending" | "queued" => Ok("очікує"),
+        "помилка" | "error" | "failed" => Ok("помилка"),
+        other => Err(anyhow::anyhow!("Unsupported AI history status: {other}")),
+    }
+}
+
+fn validate_ready_ai_result(result_summary: &str, result_json: &str) -> anyhow::Result<()> {
+    if result_summary.trim().is_empty() {
+        return Err(anyhow::anyhow!("Cannot save empty result as 'готово'"));
+    }
+    let parsed: serde_json::Value = serde_json::from_str(result_json)
+        .map_err(|e| anyhow::anyhow!("Invalid result_json for 'готово' status: {e}"))?;
+    if !parsed.is_object() {
+        return Err(anyhow::anyhow!("result_json must be a JSON object"));
+    }
+    if parsed.get("usable").and_then(|v| v.as_bool()) == Some(false) {
+        return Err(anyhow::anyhow!(
+            "Unusable AI results must never be saved as 'готово'"
+        ));
+    }
+    if parsed.get("error").is_some() {
+        return Err(anyhow::anyhow!(
+            "Error payloads must never be saved as 'готово'"
+        ));
+    }
+    Ok(())
+}
+
+fn iso_utc_now() -> String {
+    let secs = unix_now().max(0);
+    let days = secs / 86_400;
+    let rem = secs % 86_400;
+    let hour = rem / 3_600;
+    let minute = (rem % 3_600) / 60;
+    let second = rem % 60;
+    // Howard Hinnant's civil_from_days algorithm (exact proleptic Gregorian UTC)
+    let z = days + 719_468;
+    let era = if z >= 0 { z } else { z - 146_096 } / 146_097;
+    let doe = (z - era * 146_097) as u64;
+    let yoe = (doe - doe / 1460 + doe / 36_524 - doe / 146_096) / 365;
+    let y = (yoe as i64) + era * 400;
+    let doy = doe - (365 * yoe + yoe / 4 - yoe / 100);
+    let mp = (5 * doy + 2) / 153;
+    let d = doy - (153 * mp + 2) / 5 + 1;
+    let m = if mp < 10 { mp + 3 } else { mp - 9 };
+    let year = y + if m <= 2 { 1 } else { 0 };
+    format!("{year:04}-{m:02}-{d:02}T{hour:02}:{minute:02}:{second:02}Z")
+}
+
 fn unix_now() -> i64 {
     SystemTime::now()
         .duration_since(UNIX_EPOCH)
@@ -3531,5 +3799,93 @@ mod tests {
         );
         assert_eq!(strip_topic_suffix("Океан Ельзи - Topic"), "Океан Ельзи");
         assert_eq!(strip_topic_suffix("The Weeknd - Topic"), "The Weeknd");
+    }
+
+    #[test]
+    fn ai_history_persists_validates_ready_results_and_supports_offline_queue() {
+        let dir = std::env::temp_dir().join(format!(
+            "ytm_ai_hist_test_{}_{}",
+            std::process::id(),
+            unix_now_millis()
+        ));
+        fs::create_dir_all(&dir).expect("temp dir");
+
+        {
+            let cache = AppCache::open(&dir).expect("open cache");
+            assert!(cache.ai_history_list(50).expect("list").is_empty());
+
+            // 1. Error / unusable payloads MUST NEVER be saved as "готово"
+            let bad = NewAiHistoryEntry {
+                feature_type: "recommend".into(),
+                input_summary: "asdfghjkl".into(),
+                input_payload_json: r#"{"prompt":"asdfghjkl"}"#.into(),
+                result_summary: "Немає результату".into(),
+                result_json: r#"{"usable":false}"#.into(),
+                status: "готово".into(),
+                confidence: Some(0.1),
+                provider_used: Some("real".into()),
+            };
+            assert!(cache.ai_history_save(&bad).is_err());
+
+            // 2. Valid "готово" record saves cleanly
+            let good = NewAiHistoryEntry {
+                feature_type: "recommend".into(),
+                input_summary: "вечірня пробіжка під дощем".into(),
+                input_payload_json: r#"{"prompt":"вечірня пробіжка під дощем"}"#.into(),
+                result_summary: "Енергійний драйв · 138 BPM".into(),
+                result_json: r#"{"usable":true,"mood":"energetic_workout","target_bpm":138}"#.into(),
+                status: "готово".into(),
+                confidence: Some(0.84),
+                provider_used: Some("ytm-vibe-clf-v2.0".into()),
+            };
+            let saved1 = cache.ai_history_save(&good).expect("save good");
+            assert_eq!(saved1.status, "готово");
+
+            // 3. Offline queue record saves as "очікує" and appears first (newest first)
+            let queued = cache
+                .ai_history_queue_offline(
+                    "analyze_track",
+                    "Linkin Park — Numb",
+                    r#"{"title":"Numb","artist":"Linkin Park"}"#,
+                )
+                .expect("queue offline");
+            assert_eq!(queued.status, "очікує");
+            assert!(queued.id > saved1.id);
+
+            let list = cache.ai_history_list(50).expect("list");
+            assert_eq!(list.len(), 2);
+            assert_eq!(list[0].id, queued.id);
+            assert_eq!(list[1].id, saved1.id);
+
+            // 4. Updating offline queued record to "готово" persists cleanly
+            let updated = cache
+                .ai_history_update_result(
+                    queued.id,
+                    "Напружений рок · 110 BPM",
+                    r#"{"usable":true,"mood":"rock_drive"}"#,
+                    "готово",
+                    Some(0.79),
+                    Some("ytm-vibe-clf-v2.0"),
+                )
+                .expect("update")
+                .expect("row exists");
+            assert_eq!(updated.status, "готово");
+            assert_eq!(updated.confidence, Some(0.79));
+        }
+
+        // 5. Reopen SQLite from disk (simulating full app restart!) and verify persistence + delete + clear
+        {
+            let cache2 = AppCache::open(&dir).expect("reopen cache");
+            let persisted = cache2.ai_history_list(50).expect("persisted list");
+            assert_eq!(persisted.len(), 2);
+            assert_eq!(persisted[0].status, "готово");
+            assert!(cache2.ai_history_get(persisted[0].id).expect("get").is_some());
+            assert!(cache2.ai_history_delete(persisted[0].id).expect("delete"));
+            assert_eq!(cache2.ai_history_list(50).expect("after delete").len(), 1);
+            assert_eq!(cache2.ai_history_clear().expect("clear"), 1);
+            assert!(cache2.ai_history_list(50).expect("after clear").is_empty());
+        }
+
+        let _ = fs::remove_dir_all(&dir);
     }
 }

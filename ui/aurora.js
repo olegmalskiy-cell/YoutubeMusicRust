@@ -153,19 +153,26 @@
       };
     }
 
+    const isAndroidPlatform = /android/i.test(navigator.userAgent || "");
     const isLinux =
       document.body.classList.contains("platform-linux") ||
-      (/linux/i.test(navigator.platform || navigator.userAgent || "") &&
-        !/android/i.test(navigator.userAgent || ""));
+      (/linux/i.test(navigator.platform || navigator.userAgent || "") && !isAndroidPlatform);
     const isTv =
       Boolean(window.__ytmIsTv) ||
       document.body.classList.contains("platform-tv") ||
-      /android/i.test(navigator.userAgent || "");
+      (isAndroidPlatform &&
+        window.YtmAndroidPlatform &&
+        typeof window.YtmAndroidPlatform.isTv === "function" &&
+        Boolean(window.YtmAndroidPlatform.isTv()));
+    const isPhone =
+      Boolean(window.__ytmIsMobile) ||
+      document.body.classList.contains("platform-mobile") ||
+      (isAndroidPlatform && !isTv);
 
-    // On Android TV (Mali-G31): render ONE single-pass 128x72 OPAQUE <canvas> (alpha: false -> 36 KB VRAM,
-    // ZERO alpha blending!) stretched smoothly via bilinear GPU upscaling at 18-20 FPS ONLY when Cinema Mode
-    // is open & playing (0% CPU when paused, closed, or OLED Black — replaces 4 stacked translucent layers!).
-    if (isTv) {
+    // On Android TV & Android Phone: render ONE single-pass 128x72 OPAQUE <canvas> (alpha: false -> 36 KB VRAM,
+    // ZERO alpha blending!) stretched smoothly via bilinear GPU upscaling at ~14 FPS ONLY when Cinema / Now Playing
+    // is open & playing (0% CPU when paused, closed, or OLED Black).
+    if (isTv || isPhone) {
       const W = 128;
       const H = 72;
       canvas.width = W;

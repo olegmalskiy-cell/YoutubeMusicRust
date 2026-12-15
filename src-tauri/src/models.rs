@@ -767,6 +767,41 @@ pub struct DirectAudioStream {
     pub loudness_db: Option<f32>,
 }
 
+/// Persistent SQLite record for the AI Mood DJ & Track Analyzer history (Lab 4).
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct AiHistoryEntry {
+    pub id: i64,
+    pub created_at: String,
+    pub feature_type: String,
+    pub input_summary: String,
+    pub input_payload_json: String,
+    pub result_summary: String,
+    pub result_json: String,
+    pub status: String,
+    pub confidence: Option<f64>,
+    pub provider_used: Option<String>,
+}
+
+/// Input payload for inserting a new `ai_history` record.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct NewAiHistoryEntry {
+    pub feature_type: String,
+    pub input_summary: String,
+    pub input_payload_json: String,
+    pub result_summary: String,
+    pub result_json: String,
+    pub status: String,
+    pub confidence: Option<f64>,
+    pub provider_used: Option<String>,
+}
+
+/// Raw HTTP response returned by the native Rust `ai_backend_request` proxy command.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct AiProxyResponse {
+    pub status: u16,
+    pub body: String,
+}
+
 fn default_silence_db() -> f32 {
     -60.0
 }

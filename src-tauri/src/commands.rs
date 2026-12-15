@@ -4,18 +4,17 @@ use crate::cache::AppCache;
 use crate::connect::{ConnectService, RemoteControlPayload, sanitize_relay_url_input};
 use crate::midi::MidiController;
 use crate::models::{
-    AppSettings, AuthStatus, CacheStats, CollectionDetail, ConnectStateSnapshot,
-    CustomThemeOverrides, DebugHudStats, DirectAudioStream,
+    AiHistoryEntry, AiProxyResponse, AppSettings, AuthStatus, CacheStats, CollectionDetail,
+    ConnectStateSnapshot, CustomThemeOverrides, DebugHudStats, DirectAudioStream,
     DuplicateTrackGroup, ExploreFeed, HomeFeed, ImportPlaylistResult, ImportProgressEvent,
     InstantSearchResponse, LibraryFeed, ListeningStats, LocalSearchResults, LyricsData,
-    LyricsSearchHit, MemoryStats, MidiStatus, NewReleaseItem, PlayHistoryEntry, PlayerSnapshot,
-    PlaylistContinuationPage, PlaylistSummary, RecentQueueSnapshot, RepeatMode,
+    LyricsSearchHit, MemoryStats, MidiStatus, NewAiHistoryEntry, NewReleaseItem, PlayHistoryEntry,
+    PlayerSnapshot, PlaylistContinuationPage, PlaylistSummary, RecentQueueSnapshot, RepeatMode,
     SavedAccountSummary, ScrobbleSettings, ScrobbleStatus, SearchResults, SleepTimerStatus,
-    SmartPlaylistDef, SongRadioResponse, Track, TrackSegments,
-    TransitionConfig, UpdateCheckResult, UpdateProgressEvent,
-    sanitize_audio_codec_pref,
-    sanitize_audio_quality_preset, sanitize_cache_limit_gb, sanitize_dj_set_vibe,
-    sanitize_theme_preset, sanitize_ui_lang, sanitize_ui_scale, sanitize_update_channel,
+    SmartPlaylistDef, SongRadioResponse, Track, TrackSegments, TransitionConfig, UpdateCheckResult,
+    UpdateProgressEvent, sanitize_audio_codec_pref, sanitize_audio_quality_preset,
+    sanitize_cache_limit_gb, sanitize_dj_set_vibe, sanitize_theme_preset, sanitize_ui_lang,
+    sanitize_ui_scale, sanitize_update_channel,
 };
 use crate::os::OsIntegration;
 use crate::scrobble::ScrobbleService;
@@ -2777,6 +2776,151 @@ pub fn set_connect_settings(
     });
     connect.notify_config_or_auth_changed();
     Ok(updated)
+}
+
+// ── AI Mood DJ & Track Analyzer Local SQLite History Commands (Lab 4) ───────────────────
+
+#[tauri::command]
+pub fn ai_history_list(
+    limit: Option<usize>,
+    cache: State<'_, Arc<AppCache>>,
+) -> Result<Vec<AiHistoryEntry>, String> {
+    cache
+        .ai_history_list(limit.unwrap_or(100))
+        .map_err(|e| e.to_string())
+}
+
+#[tauri::command]
+pub fn ai_history_get(
+    id: i64,
+    cache: State<'_, Arc<AppCache>>,
+) -> Result<Option<AiHistoryEntry>, String> {
+    cache.ai_history_get(id).map_err(|e| e.to_string())
+}
+
+#[tauri::command]
+pub fn ai_history_save(
+    entry: NewAiHistoryEntry,
+    cache: State<'_, Arc<AppCache>>,
+) -> Result<AiHistoryEntry, String> {
+    cache.ai_history_save(&entry).map_err(|e| e.to_string())
+}
+
+#[tauri::command]
+pub fn ai_history_queue_offline(
+    feature_type: String,
+    input_summary: String,
+    input_payload_json: String,
+    cache: State<'_, Arc<AppCache>>,
+) -> Result<AiHistoryEntry, String> {
+    cache
+        .ai_history_queue_offline(&feature_type, &input_summary, &input_payload_json)
+        .map_err(|e| e.to_string())
+}
+
+#[tauri::command]
+pub fn ai_history_update_result(
+    id: i64,
+    result_summary: String,
+    result_json: String,
+    status: String,
+    confidence: Option<f64>,
+    provider_used: Option<String>,
+    cache: State<'_, Arc<AppCache>>,
+) -> Result<Option<AiHistoryEntry>, String> {
+    cache
+        .ai_history_update_result(
+            id,
+            &result_summary,
+            &result_json,
+            &status,
+            confidence,
+            provider_used.as_deref(),
+        )
+        .map_err(|e| e.to_string())
+}
+
+#[tauri::command]
+pub fn ai_history_delete(id: i64, cache: State<'_, Arc<AppCache>>) -> Result<bool, String> {
+    cache.ai_history_delete(id).map_err(|e| e.to_string())
+}
+
+#[tauri::command]
+pub fn ai_history_clear(cache: State<'_, Arc<AppCache>>) -> Result<usize, String> {
+    cache.ai_history_clear().map_err(|e| e.to_string())
+}
+
+fn validate_ai_backend_url(raw: &str) -> Result<String, String> {
+    let trimmed = raw.trim();
+    let lower = trimmed.to_ascii_lowercase();
+    if !(lower.starts_with("http://") || lower.starts_with("https://")) {
+        return Err("URL бекенда має починатися з http:// або https://".to_string());
+    }
+    if trimmed.chars().any(|c| c.is_whitespace() || c.is_control()) {
+        return Err("URL бекенда не може містити пробілів або керуючих символів".to_string());
+    }
+    Ok(trimmed.to_string())
+}
+
+/// Native Rust HTTP proxy for the FastAPI AI backend (`GET /health`, `POST /api/v1/ai/*`).
+/// Bypasses Android WebView Mixed Content, CORS, and Private Network Access (PNA) restrictions
+/// so BlueStacks, Android Studio Emulator, and physical phones connect cleanly over HTTP LAN!
+#[tauri::command]
+pub async fn ai_backend_request(
+    url: String,
+    method: String,
+    body_json: Option<String>,
+    headers: Option<std::collections::HashMap<String, String>>,
+    timeout_ms: Option<u64>,
+) -> Result<AiProxyResponse, String> {
+    let valid_url = validate_ai_backend_url(&url)?;
+    let clamped_ms = timeout_ms.unwrap_or(8500).clamp(1000, 30_000);
+    let http_method = match method.trim().to_ascii_uppercase().as_str() {
+        "GET" => reqwest::Method::GET,
+        "POST" => reqwest::Method::POST,
+        other => return Err(format!("Unsupported HTTP method: {other}")),
+    };
+
+    let client = reqwest::Client::builder()
+        .no_proxy()
+        .connect_timeout(Duration::from_millis(clamped_ms.min(5000)))
+        .timeout(Duration::from_millis(clamped_ms))
+        .build()
+        .map_err(|e| format!("NETWORK: {e}"))?;
+
+    let mut req = client.request(http_method, &valid_url);
+    if let Some(hdrs) = headers {
+        for (k, v) in hdrs {
+            let key = k.trim();
+            if !key.is_empty() {
+                req = req.header(key, v);
+            }
+        }
+    }
+    if let Some(body) = body_json {
+        req = req
+            .header(reqwest::header::CONTENT_TYPE, "application/json")
+            .body(body);
+    }
+
+    let resp = req.send().await.map_err(|e| {
+        if e.is_timeout() {
+            format!("TIMEOUT: {e}")
+        } else {
+            format!("NETWORK: {e}")
+        }
+    })?;
+
+    let status = resp.status().as_u16();
+    let body = resp.text().await.map_err(|e| {
+        if e.is_timeout() {
+            format!("TIMEOUT: {e}")
+        } else {
+            format!("NETWORK: {e}")
+        }
+    })?;
+
+    Ok(AiProxyResponse { status, body })
 }
 
 #[cfg(all(test, not(target_os = "android")))]

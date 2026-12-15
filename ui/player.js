@@ -2033,10 +2033,13 @@
   };
 
   // ── Native Zero-Video Android Audio Engine (`window.YtmAndroidAudio`) + Automatic IFrame Fallback ──
+  // Guarded behind explicit opt-in (`window.__ytmEnableExperimentalNativeAudio === true`) so Android
+  // defaults cleanly to the official PO-Token-authenticated YouTube IFrame Deck A with zero 1 MB 403 restarts.
   const hasNativeAndroidAudio = () =>
     Boolean(
-      isAndroidPlatform &&
-        typeof window !== "undefined" &&
+      typeof window !== "undefined" &&
+        window.__ytmEnableExperimentalNativeAudio === true &&
+        isAndroidPlatform &&
         window.YtmAndroidAudio &&
         typeof window.YtmAndroidAudio.load === "function"
     );
@@ -2126,8 +2129,13 @@
       if (hasNativeAndroidAudio()) window.YtmAndroidAudio.stop();
     } catch {}
     activeReady = Boolean(activeDeck() && activeDeck().ready);
-    console.warn("[YTM NativeAudio] Falling back to YouTube IFrame:", reason);
-    executeCommand({ ...cmd, __forceIframe: true, __coalesced: true });
+    const resumeSecs = Math.max(
+      Number(cmd.start_secs) || 0,
+      Math.floor(Number(deckClock.positionSecs) || 0),
+      Math.floor(Number(lastKnownGoodPos) || 0)
+    );
+    console.warn("[YTM NativeAudio] Falling back to YouTube IFrame:", reason, "at", resumeSecs, "s");
+    executeCommand({ ...cmd, start_secs: resumeSecs, __forceIframe: true, __coalesced: true });
   };
 
   window.__ytmNativeAudioEvent = (ev) => {
@@ -3759,4 +3767,14 @@
     })
     .catch(() => {})
     .finally(loadIframeApi);
+
+  // On Android, silently pre-warm #yt-deck-a once in the background 3.5s after startup
+  // (only if no track has started loading yet and the page is visible) so the first tap plays cleanly.
+  if (isAndroidPlatform) {
+    setTimeout(() => {
+      if (!primaryDeckRequested && !activeTrack && !document.hidden && !hasNativeAndroidAudio()) {
+        ensurePrimaryDeckRequested();
+      }
+    }, 3500);
+  }
 })();

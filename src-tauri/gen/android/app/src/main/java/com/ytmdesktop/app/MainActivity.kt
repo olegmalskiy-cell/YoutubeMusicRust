@@ -1,9 +1,13 @@
 package com.ytmdesktop.app
 
 import android.app.Dialog
+import android.app.UiModeManager
 import android.content.ComponentCallbacks2
 import android.content.Context
 import android.content.Intent
+import android.content.pm.ActivityInfo
+import android.content.pm.PackageManager
+import android.content.res.Configuration
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
@@ -48,6 +52,8 @@ import android.widget.TextView
 import androidx.activity.enableEdgeToEdge
 import androidx.annotation.RequiresApi
 import androidx.core.content.FileProvider
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 import org.json.JSONObject
 import java.io.ByteArrayOutputStream
 import java.io.File
@@ -64,29 +70,86 @@ class MainActivity : TauriActivity() {
   private var nativeAudioBridge: YtmAndroidAudio? = null
   private var nativeSnowBridge: YtmAndroidSnowBridge? = null
   private var tvSnowView: TvSnowView? = null
+  private var isTvDevice: Boolean = false
+  @Volatile private var safeTopDp: Int = 0
+  @Volatile private var safeBottomDp: Int = 0
+  @Volatile private var safeLeftDp: Int = 0
+  @Volatile private var safeRightDp: Int = 0
   @Volatile private var loginDelivered: Boolean = false
 
+  private fun detectTvDevice(): Boolean {
+    return try {
+      val uiModeManager = getSystemService(Context.UI_MODE_SERVICE) as? UiModeManager
+      val isUiModeTv = uiModeManager?.currentModeType == Configuration.UI_MODE_TYPE_TELEVISION
+      val hasLeanback = packageManager.hasSystemFeature(PackageManager.FEATURE_LEANBACK)
+      isUiModeTv || hasLeanback
+    } catch (_: Throwable) {
+      false
+    }
+  }
+
+  private fun buildSafeInsetsJson(): String {
+    return "{\"top\":$safeTopDp,\"bottom\":$safeBottomDp,\"left\":$safeLeftDp,\"right\":$safeRightDp}"
+  }
+
+  private fun dispatchSafeInsetsToWebView() {
+    val wv = tauriWebView ?: return
+    val json = buildSafeInsetsJson()
+    wv.post {
+      try {
+        wv.evaluateJavascript("window.__ytmOnSafeInsets && window.__ytmOnSafeInsets($json);", null)
+      } catch (_: Throwable) {}
+    }
+  }
+
   override fun onCreate(savedInstanceState: Bundle?) {
+    isTvDevice = detectTvDevice()
+    requestedOrientation = if (isTvDevice) {
+      ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
+    } else {
+      ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
+    }
     enableEdgeToEdge()
     super.onCreate(savedInstanceState)
     // Opaque dark window background so SurfaceFlinger skips alpha blending WebView against wallpaper.
     window.setBackgroundDrawable(ColorDrawable(Color.parseColor("#07070A")))
-    // Keep TV display awake during active playback & Cinema/Karaoke lyrics, and lock hardware pipeline ON.
+    // Keep display awake during active playback & lyrics, and lock hardware pipeline ON.
     window.addFlags(
       WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON or
         WindowManager.LayoutParams.FLAG_HARDWARE_ACCELERATED,
     )
+    // Capture system bars safe-area insets in dp so Phone UI avoids status bar & gesture nav overlap.
+    ViewCompat.setOnApplyWindowInsetsListener(window.decorView) { _, insets ->
+      val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
+      val density = resources.displayMetrics.density.coerceAtLeast(1f)
+      val nextTop = kotlin.math.ceil(bars.top / density).toInt().coerceAtLeast(0)
+      val nextBottom = kotlin.math.ceil(bars.bottom / density).toInt().coerceAtLeast(0)
+      val nextLeft = kotlin.math.ceil(bars.left / density).toInt().coerceAtLeast(0)
+      val nextRight = kotlin.math.ceil(bars.right / density).toInt().coerceAtLeast(0)
+      if (
+        nextTop != safeTopDp ||
+        nextBottom != safeBottomDp ||
+        nextLeft != safeLeftDp ||
+        nextRight != safeRightDp
+      ) {
+        safeTopDp = nextTop
+        safeBottomDp = nextBottom
+        safeLeftDp = nextLeft
+        safeRightDp = nextRight
+        dispatchSafeInsetsToWebView()
+      }
+      insets
+    }
   }
 
   override fun onWebViewCreate(webView: WebView) {
     super.onWebViewCreate(webView)
     tauriWebView = webView
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-      // Keep Chromium's renderer process at top priority under Android 11 low-RAM scheduling.
+      // Keep Chromium's renderer process at top priority under low-RAM scheduling.
       webView.setRendererPriorityPolicy(WebView.RENDERER_PRIORITY_IMPORTANT, false)
     }
-    // Leave layerType at default LAYER_TYPE_NONE so WebView draws directly via DrawGLFunctor
-    // (LAYER_TYPE_HARDWARE would allocate an extra 1920x1080 offscreen FBO and double-copy every frame!).
+    // Leave layerType at default LAYER_TYPE_NONE so WebView draws directly via DrawGLFunctor.
     webView.setBackgroundColor(Color.parseColor("#07070A"))
     webView.overScrollMode = View.OVER_SCROLL_NEVER
     webView.isVerticalScrollBarEnabled = false
@@ -98,12 +161,46 @@ class MainActivity : TauriActivity() {
       cacheMode = WebSettings.LOAD_DEFAULT
       mixedContentMode = WebSettings.MIXED_CONTENT_COMPATIBILITY_MODE
     }
+    webView.addJavascriptInterface(YtmAndroidPlatformBridge(), "YtmAndroidPlatform")
     webView.addJavascriptInterface(YtmAndroidAuthBridge(), "YtmAndroidAuth")
     val audioBridge = nativeAudioBridge ?: YtmAndroidAudio().also { nativeAudioBridge = it }
     webView.addJavascriptInterface(audioBridge, "YtmAndroidAudio")
-    val snowBridge = nativeSnowBridge ?: YtmAndroidSnowBridge().also { nativeSnowBridge = it }
-    webView.addJavascriptInterface(snowBridge, "YtmAndroidSnow")
-    webView.post { attachTvSnowOverlay(webView) }
+    if (isTvDevice) {
+      val snowBridge = nativeSnowBridge ?: YtmAndroidSnowBridge().also { nativeSnowBridge = it }
+      webView.addJavascriptInterface(snowBridge, "YtmAndroidSnow")
+      webView.post { attachTvSnowOverlay(webView) }
+    }
+    ViewCompat.requestApplyInsets(window.decorView)
+  }
+
+  private inner class YtmAndroidPlatformBridge {
+    @JavascriptInterface
+    fun isTv(): Boolean = isTvDevice
+
+    @JavascriptInterface
+    fun isPhone(): Boolean = !isTvDevice
+
+    @JavascriptInterface
+    fun getSafeInsetsJson(): String = buildSafeInsetsJson()
+
+    @JavascriptInterface
+    fun getDeviceInfoJson(): String {
+      return JSONObject().apply {
+        put("model", Build.MODEL ?: "Android")
+        put("sdk", Build.VERSION.SDK_INT)
+        put("androidVersion", Build.VERSION.RELEASE ?: "")
+        put("isTv", isTvDevice)
+      }.toString()
+    }
+
+    @JavascriptInterface
+    fun moveToBackground() {
+      runOnUiThread {
+        try {
+          moveTaskToBack(true)
+        } catch (_: Throwable) {}
+      }
+    }
   }
 
   private fun attachTvSnowOverlay(webView: WebView) {
@@ -1364,25 +1461,64 @@ class MainActivity : TauriActivity() {
 
   override fun dispatchKeyEvent(event: KeyEvent): Boolean {
     if (event.action == KeyEvent.ACTION_DOWN) {
+      if (event.keyCode == KeyEvent.KEYCODE_BACK) {
+        if (loginDialog?.isShowing == true) {
+          dismissGoogleLoginDialog()
+          return true
+        }
+        val wv = tauriWebView
+        if (wv != null) {
+          if (isTvDevice) {
+            wv.post {
+              wv.evaluateJavascript("window.__ytmTvKey && window.__ytmTvKey('Back');", null)
+            }
+          } else {
+            wv.post {
+              wv.evaluateJavascript("window.__ytmMobileBack && window.__ytmMobileBack();", null)
+            }
+          }
+          return true
+        }
+      }
       val mapped: String? = when (event.keyCode) {
         KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE -> "PlayPause"
         KeyEvent.KEYCODE_MEDIA_PLAY -> "Play"
         KeyEvent.KEYCODE_MEDIA_PAUSE -> "Pause"
         KeyEvent.KEYCODE_MEDIA_NEXT -> "Next"
         KeyEvent.KEYCODE_MEDIA_PREVIOUS -> "Prev"
-        KeyEvent.KEYCODE_BACK -> "Back"
         else -> null
       }
       if (mapped != null) {
         val wv = tauriWebView
         if (wv != null) {
           wv.post {
-            wv.evaluateJavascript("window.__ytmTvKey && window.__ytmTvKey('$mapped');", null)
+            if (isTvDevice) {
+              wv.evaluateJavascript("window.__ytmTvKey && window.__ytmTvKey('$mapped');", null)
+            } else {
+              wv.evaluateJavascript("window.__ytmMobileMediaKey && window.__ytmMobileMediaKey('$mapped');", null)
+            }
           }
           return true
         }
       }
     }
     return super.dispatchKeyEvent(event)
+  }
+
+  @Deprecated("Deprecated in Java")
+  override fun onBackPressed() {
+    if (loginDialog?.isShowing == true) {
+      dismissGoogleLoginDialog()
+      return
+    }
+    val wv = tauriWebView
+    if (!isTvDevice && wv != null) {
+      wv.post {
+        wv.evaluateJavascript("window.__ytmMobileBack && window.__ytmMobileBack();", null)
+      }
+      return
+    }
+    @Suppress("DEPRECATION")
+    super.onBackPressed()
   }
 }

@@ -2,13 +2,27 @@
   "use strict";
 
   const ua = typeof navigator !== "undefined" ? navigator.userAgent || "" : "";
-  const queryTv =
-    typeof window !== "undefined" &&
-    typeof window.location !== "undefined" &&
-    /[?&]tv=1\b/i.test(window.location.search || "");
-  const isAndroidTv = /android/i.test(ua) || queryTv;
+  const searchStr =
+    typeof window !== "undefined" && typeof window.location !== "undefined"
+      ? window.location.search || ""
+      : "";
+  const queryTv = /[?&]tv=1\b/i.test(searchStr);
+  const queryMobile = /[?&]mobile=1\b/i.test(searchStr);
+  const isAndroidPlatform = /android/i.test(ua);
+  const isAndroidTv =
+    !queryMobile &&
+    (queryTv ||
+      (isAndroidPlatform &&
+        typeof window !== "undefined" &&
+        window.YtmAndroidPlatform &&
+        typeof window.YtmAndroidPlatform.isTv === "function"
+          ? Boolean(window.YtmAndroidPlatform.isTv())
+          : false));
+  const isAndroidPhone = queryMobile || (isAndroidPlatform && !isAndroidTv);
 
+  window.__ytmIsAndroid = isAndroidPlatform;
   window.__ytmIsTv = isAndroidTv;
+  window.__ytmIsMobile = isAndroidPhone;
   if (!isAndroidTv) return;
 
   // Activate Apple Music tvOS 10-foot Leanback skin (do NOT force oled-black so Settings work!)

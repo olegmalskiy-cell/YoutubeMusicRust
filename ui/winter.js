@@ -31,15 +31,40 @@
       return { setEnabled() {}, setThemePreset() {}, setOledBlack() {}, setDriveMode() {}, setGameMode() {}, setHidden() {}, setBatterySaver() {}, destroy() {} };
     }
 
+    const isAndroidPlatform = /android/i.test(navigator.userAgent || "");
     const isLinux =
       document.body.classList.contains("platform-linux") ||
-      (/linux/i.test(navigator.platform || navigator.userAgent || "") &&
-        !/android/i.test(navigator.userAgent || ""));
+      (/linux/i.test(navigator.platform || navigator.userAgent || "") && !isAndroidPlatform);
     const isTv =
       Boolean(window.__ytmIsTv) ||
       document.body.classList.contains("platform-tv") ||
-      /android/i.test(navigator.userAgent || "");
+      (isAndroidPlatform &&
+        window.YtmAndroidPlatform &&
+        typeof window.YtmAndroidPlatform.isTv === "function" &&
+        Boolean(window.YtmAndroidPlatform.isTv()));
+    const isPhone =
+      Boolean(window.__ytmIsMobile) ||
+      document.body.classList.contains("platform-mobile") ||
+      (isAndroidPlatform && !isTv);
     const isMiniCanvas = String(canvasId || "").toLowerCase().includes("mini");
+
+    // On Android Phones: skip fullscreen snow canvas completely so portrait touch scrolling & IME stay 100% native 60 FPS!
+    if (isPhone) {
+      canvas.width = 0;
+      canvas.height = 0;
+      canvas.classList.remove("active");
+      canvas.style.display = "none";
+      return {
+        setEnabled() {},
+        setThemePreset() {},
+        setOledBlack() {},
+        setDriveMode() {},
+        setGameMode() {},
+        setHidden() {},
+        setBatterySaver() {},
+        destroy() {},
+      };
+    }
 
     // On Android TV (Mali-G31 / 1.4 GB RAM): prefer native hardware-accelerated Android View
     // (`window.YtmAndroidSnow` / `TvSnowView` in MainActivity.kt) with ZERO WebView DOM elements

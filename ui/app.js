@@ -74,8 +74,16 @@
   const { listen } = tauri.event;
   const splashStartMs = performance.now();
 
+  const isAndroidPlatform = /android/i.test(navigator.userAgent || "");
   const _earlyIsTv =
-    Boolean(window.__ytmIsTv) || /android/i.test(navigator.userAgent || "");
+    Boolean(window.__ytmIsTv) ||
+    (isAndroidPlatform &&
+      window.YtmAndroidPlatform &&
+      typeof window.YtmAndroidPlatform.isTv === "function"
+        ? Boolean(window.YtmAndroidPlatform.isTv())
+        : false);
+  const _earlyIsPhone =
+    Boolean(window.__ytmIsMobile) || (isAndroidPlatform && !_earlyIsTv);
 
   // ── App State ────────────────────────────────────────────────────────────────
   const state = {
@@ -424,17 +432,54 @@
     true
   );
 
-  // Detect Android TV / Linux WebKitGTK cleanly so CSS/JS disable heavy desktop GPU effects.
-  const isAndroidTv =
-    Boolean(window.__ytmIsTv) || /android/i.test(navigator.userAgent || "");
+  // Detect Android TV / Android Phone / Linux WebKitGTK cleanly so each platform gets its native UX.
+  const isAndroidTv = _earlyIsTv;
+  const isAndroidPhone = _earlyIsPhone;
+  window.__ytmIsAndroid = isAndroidPlatform;
+  window.__ytmIsTv = isAndroidTv;
+  window.__ytmIsMobile = isAndroidPhone;
   const isLinuxPlatform =
     (/linux/i.test(navigator.platform || "") || /linux/i.test(navigator.userAgent || "")) &&
-    !isAndroidTv;
+    !isAndroidPlatform;
   if (isLinuxPlatform) {
     document.body.classList.add("platform-linux");
   }
   if (isAndroidTv) {
     document.body.classList.add("platform-tv");
+  } else if (isAndroidPhone) {
+    document.body.classList.add("platform-mobile");
+    const applyMobileSafeInsets = (insets) => {
+      if (!insets || typeof insets !== "object") return;
+      const rootStyle = document.documentElement.style;
+      const top = Math.max(0, Number(insets.top) || 0);
+      const bottom = Math.max(0, Number(insets.bottom) || 0);
+      const left = Math.max(0, Number(insets.left) || 0);
+      const right = Math.max(0, Number(insets.right) || 0);
+      rootStyle.setProperty("--mob-safe-top", `${top}px`);
+      rootStyle.setProperty("--mob-safe-bottom", `${bottom}px`);
+      rootStyle.setProperty("--mob-safe-left", `${left}px`);
+      rootStyle.setProperty("--mob-safe-right", `${right}px`);
+    };
+    window.__ytmOnSafeInsets = applyMobileSafeInsets;
+    try {
+      if (window.YtmAndroidPlatform && typeof window.YtmAndroidPlatform.getSafeInsetsJson === "function") {
+        applyMobileSafeInsets(JSON.parse(window.YtmAndroidPlatform.getSafeInsetsJson()));
+      }
+    } catch (_) {}
+  }
+
+  // Register Android in-app Google Sign-In bridge for BOTH Android TV and Android Phone!
+  if (isAndroidPlatform) {
+    window.__ytmOnAndroidGoogleCookies = (cookies) => {
+      if (!cookies || typeof cookies !== "string") return;
+      invoke("complete_android_google_login", { cookies }).catch(() => {});
+    };
+    listen("android-open-google-login", (e) => {
+      const selectAccount = Boolean(e && e.payload);
+      if (window.YtmAndroidAuth && typeof window.YtmAndroidAuth.openGoogleLogin === "function") {
+        window.YtmAndroidAuth.openGoogleLogin(selectAccount);
+      }
+    });
   }
 
   // On Android TV & Linux, `WinterVibe.init` and `AuroraBg.init` automatically run in pure-GPU CSS
@@ -1748,6 +1793,9 @@
       $("pin-liked").classList.add("hidden");
       $("sidebar-user-playlists").innerHTML = "";
     }
+    if (isAndroidPhone && typeof window.__ytmMobileSyncAuth === "function") {
+      window.__ytmMobileSyncAuth(state.auth);
+    }
     if (isAndroidTv) {
       const avEl = $("tv-account-avatar");
       const lbEl = $("tv-account-label");
@@ -2255,6 +2303,9 @@
 
     if (isAndroidTv && typeof window.__ytmOnTvRouteChange === "function") {
       window.__ytmOnTvRouteChange(name);
+    }
+    if (isAndroidPhone && typeof window.__ytmMobileOnRoute === "function") {
+      window.__ytmMobileOnRoute(name, param);
     }
     contentEl.scrollTop = 0;
     contentEl.classList.remove("is-scrolled");
@@ -3135,7 +3186,7 @@
   };
 
   // ── Virtualized Track List Renderer, Dense Table View Toggle & Instant Local Filter (Ctrl+F) ──
-  const getRowHeight = () => (isAndroidTv ? 46 : state.compactTable ? 38 : 56);
+  const getRowHeight = () => (isAndroidTv ? 46 : isAndroidPhone ? 64 : state.compactTable ? 38 : 56);
 
   const canLocalFilter = () =>
     Boolean(activeVList) &&
@@ -3353,16 +3404,16 @@
               : i + 1
           }</div>
           <div class="art-box" style="width:40px;height:40px;">
-            ${t.artwork_url ? `<img src="${esc(upgradeArtworkUrl(t.artwork_url, 120))}" loading="lazy" decoding="async" alt="" />` : ""}
+            ${t.artwork_url ? `<img src="${esc(upgradeArtworkUrl(t.artwork_url, isAndroidPhone ? 160 : 120))}" loading="lazy" decoding="async" alt="" />` : ""}
             <div class="art-play-ov">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="#fff"><path d="M8 5v14l11-7z"/></svg>
             </div>
           </div>
-          <div style="min-width:0">
+          <div class="tr-main" style="min-width:0">
             <div class="tr-title">${esc(t.title)}</div>
             <div class="tr-artist">${artistHtml}</div>
           </div>
-          <div class="tr-artist">${albumHtml}</div>
+          <div class="tr-artist tr-album">${albumHtml}</div>
           <div class="tr-dur">${t.duration_secs ? fmtTime(t.duration_secs) : ""}</div>
           <div class="tr-actions">
             <button class="icon-btn sm ${t.is_liked ? "liked" : ""}" data-like-idx="${i}" title="Like">
@@ -3382,11 +3433,11 @@
     if (!activeVList) return;
     const { container, tracks } = activeVList;
     const rowH = getRowHeight();
-    const compact = state.compactTable;
+    const compact = isAndroidPhone ? false : state.compactTable;
     const rect = container.getBoundingClientRect();
     const viewTop = -rect.top;
     const viewH = contentEl.clientHeight || 720;
-    const overscan = 8;
+    const overscan = isAndroidPhone ? 4 : 8;
     const start = Math.max(0, Math.floor(viewTop / rowH) - overscan);
     const end = Math.min(tracks.length, Math.ceil((viewTop + viewH) / rowH) + overscan);
 
@@ -4956,7 +5007,7 @@
             (t, idx) => `
           <div class="qp-row ${trackMatchesPlaying(t, curTrack) ? "playing" : ""}" data-track-id="${esc(t.id)}" data-track-canon="${esc(canonTrackKeyJs(t.title, t.artist))}" data-list-key="${listKey}" data-list-idx="${idx}" data-play-mode="${playMode}">
             <div class="art-box">
-              ${t.artwork_url ? `<img src="${esc(upgradeArtworkUrl(t.artwork_url, 120))}" loading="lazy" decoding="async" alt="" />` : ""}
+              ${t.artwork_url ? `<img src="${esc(upgradeArtworkUrl(t.artwork_url, isAndroidPhone ? 160 : 120))}" loading="lazy" decoding="async" alt="" />` : ""}
               <div class="art-play-ov">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="#fff"><path d="M8 5v14l11-7z"/></svg>
               </div>
@@ -5693,8 +5744,83 @@
         syncVisiblePlayingRows();
         return;
       }
+      if (!r.param || !String(r.param).trim()) {
+        const recentList = Array.isArray(recentSearchesCache) ? recentSearchesCache.slice(0, 8) : [];
+        if (recentSearchesCache === null) {
+          invoke("get_recent_searches")
+            .then((list) => {
+              recentSearchesCache = Array.isArray(list) ? list : [];
+              if (
+                recentSearchesCache.length &&
+                state.route.name === "search" &&
+                (!state.route.param || !String(state.route.param).trim())
+              ) {
+                renderView();
+              }
+            })
+            .catch(() => {
+              recentSearchesCache = [];
+            });
+        }
+        const vibePresets = [
+          "Рок-драйв",
+          "Спокійний фокус",
+          "Тренування",
+          "Нічний чіл",
+          "Український поп",
+        ];
+        viewRoot.innerHTML = `
+          <div class="mob-search-discovery">
+            ${
+              recentList.length
+                ? `
+              <div class="mob-discovery-group">
+                <div class="section-head"><h2 class="section-title">Нещодавні пошуки</h2></div>
+                <div class="ai-chips">
+                  ${recentList
+                    .map(
+                      (term) =>
+                        `<button type="button" class="ai-chip" data-mob-disc-q="${esc(term)}">${esc(term)}</button>`
+                    )
+                    .join("")}
+                </div>
+              </div>`
+                : ""
+            }
+            <div class="mob-discovery-group">
+              <div class="section-head"><h2 class="section-title">Огляд за настроєм</h2></div>
+              <div class="ai-chips">
+                ${vibePresets
+                  .map(
+                    (preset) =>
+                      `<button type="button" class="ai-chip" data-mob-disc-q="${esc(preset)}">${esc(preset)}</button>`
+                  )
+                  .join("")}
+              </div>
+            </div>
+          </div>`;
+        viewRoot.querySelectorAll("[data-mob-disc-q]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const q = btn.dataset.mobDiscQ || "";
+            if (q) runSearch(q);
+          });
+        });
+        if (
+          document.body.classList.contains("platform-mobile") &&
+          typeof window.__ytmEnsureMobileSearchBar === "function"
+        ) {
+          window.__ytmEnsureMobileSearchBar("");
+        }
+        return;
+      }
       if (!state.search) {
         viewRoot.innerHTML = `<div class="empty-card"><h3>Searching "${esc(r.param)}"...</h3><p>Querying live YouTube Music catalog.</p></div>`;
+        if (
+          document.body.classList.contains("platform-mobile") &&
+          typeof window.__ytmEnsureMobileSearchBar === "function"
+        ) {
+          window.__ytmEnsureMobileSearchBar(String(r.param || ""));
+        }
         return;
       }
       const sr = state.search;
@@ -5798,16 +5924,16 @@
                           : idx + 1
                       }</div>
                       <div class="art-box" style="width:40px;height:40px;">
-                        ${t.artwork_url ? `<img src="${esc(upgradeArtworkUrl(t.artwork_url, 120))}" loading="lazy" decoding="async" alt="" />` : ""}
+                        ${t.artwork_url ? `<img src="${esc(upgradeArtworkUrl(t.artwork_url, isAndroidPhone ? 160 : 120))}" loading="lazy" decoding="async" alt="" />` : ""}
                         <div class="art-play-ov">
                           <svg width="16" height="16" viewBox="0 0 24 24" fill="#fff"><path d="M8 5v14l11-7z"/></svg>
                         </div>
                       </div>
-                      <div style="min-width:0">
+                      <div class="tr-main" style="min-width:0">
                         <div class="tr-title">${esc(t.title)}</div>
                         <div class="tr-artist">${artistLink}</div>
                       </div>
-                      <div class="tr-artist">${albumLink}</div>
+                      <div class="tr-artist tr-album">${albumLink}</div>
                       <div class="tr-dur">${t.duration_secs ? fmtTime(t.duration_secs) : ""}</div>
                       <div class="tr-actions">
                         <button class="icon-btn sm ${t.is_liked ? "liked" : ""}" data-list-like-key="search_top_songs" data-list-like-idx="${idx}" title="Like">
@@ -6010,6 +6136,12 @@
           .map((p) => renderCard("playlist", p.id, p.title, p.subtitle, p.artwork_url))
           .join("")}</div>`;
       }
+      if (
+        document.body.classList.contains("platform-mobile") &&
+        typeof window.__ytmEnsureMobileSearchBar === "function"
+      ) {
+        window.__ytmEnsureMobileSearchBar(sr.query || r.param || "");
+      }
       return;
     }
 
@@ -6026,7 +6158,7 @@
       const canExpandArtistSongs =
         isArtist && (allTracks.length > 5 || Boolean(d.tracks_playlist_id));
 
-      const heroArtHd = upgradeArtworkUrl(d.artwork_url, 480);
+      const heroArtHd = upgradeArtworkUrl(d.artwork_url, isAndroidPhone ? 544 : 480);
       if (d.kind === "playlist" && allTracks.length >= 4) {
         rememberPlaylistCollage(d.id, allTracks);
       }
@@ -8408,6 +8540,9 @@
       if (p === target) p.innerHTML = html;
       else if (p.firstChild) p.innerHTML = "";
     });
+    if (isAndroidPhone && typeof window.__ytmMobileSyncLyrics === "function") {
+      window.__ytmMobileSyncLyrics();
+    }
   };
 
   const ensureLyricsLoaded = async () => {
@@ -10322,6 +10457,9 @@
         syncActiveLyricLine(false);
       }
     }
+    if (isAndroidPhone && typeof window.__ytmMobileSyncProgress === "function") {
+      window.__ytmMobileSyncProgress(prog);
+    }
   };
 
   const applyPlayerState = (snap) => {
@@ -10345,6 +10483,9 @@
       state.loadingTrack = null;
     }
     if (window.__ytmRoomNotifyState) window.__ytmRoomNotifyState(snap);
+    if (isAndroidPhone && typeof window.__ytmMobileSyncPlayer === "function") {
+      window.__ytmMobileSyncPlayer(snap);
+    }
 
     // Zero-work deferred UI while hidden, minimized to tray, or in fullscreen Game Mode:
     // skip ALL DOM writes, ambient tweens, cover dissolves, sidebar/queue rebuilds, and rAFs!
@@ -11533,8 +11674,42 @@
     navigate("search", "", false);
   };
   window.__ytmShowToast = (msg, durationMs = 2200) => showToast(msg, durationMs);
+  window.__ytmGetCurrentLyrics = () => state.lyrics;
+  window.__ytmEnsureLyrics = () => ensureLyricsLoaded();
+  window.__ytmGetCurrentTrackForAi = () => {
+    const t = state.player && state.player.current_track ? state.player.current_track : null;
+    if (!t) return null;
+    let excerpt = "";
+    if (state.lyrics && Array.isArray(state.lyrics.synced) && state.lyrics.synced.length) {
+      excerpt = state.lyrics.synced.slice(0, 14).map((l) => l.text).join(" ");
+    } else if (state.lyrics && state.lyrics.plain) {
+      excerpt = String(state.lyrics.plain).slice(0, 500);
+    }
+    return { title: t.title || "", artist: t.artist || "", lyricsExcerpt: excerpt };
+  };
+  window.__ytmGetAiUserTaste = () => {
+    const artists = [];
+    const seen = new Set();
+    const pushArtist = (raw) => {
+      const a = String(raw || "").trim();
+      if (!a || a.length > 60) return;
+      const k = a.toLowerCase();
+      if (!seen.has(k)) {
+        seen.add(k);
+        artists.push(a);
+      }
+    };
+    const liked = state.library && Array.isArray(state.library.liked_tracks) ? state.library.liked_tracks : [];
+    liked.slice(0, 12).forEach((t) => pushArtist(t && t.artist));
+    const qp = state.home && Array.isArray(state.home.quick_picks) ? state.home.quick_picks : [];
+    qp.slice(0, 10).forEach((t) => pushArtist(t && t.artist));
+    const q = state.player && Array.isArray(state.player.queue) ? state.player.queue : [];
+    q.slice(0, 8).forEach((t) => pushArtist(t && t.artist));
+    return { user_top_genres: [], recent_artists: artists.slice(0, 8) };
+  };
   window.__ytmGetUiLang = () => state.uiLang || "en";
   window.__ytmRunSearch = (q) => runSearch(q);
+  window.__ytmOpenDetail = (kind, id) => openDetail(kind, id);
   window.__ytmClosePopovers = closePopovers;
   window.__ytmShowCinemaHud = (autoHide = true) => showCinemaHud(autoHide);
   window.__ytmHideCinemaHud = () => hideCinemaHudNow();
@@ -11779,7 +11954,7 @@
       $("ub-sub").textContent = "Downloading 0%...";
       try {
         const result = await invoke("download_and_install_update");
-        if (isAndroidTv && typeof result === "string" && result.length > 0) {
+        if (isAndroidPlatform && typeof result === "string" && result.length > 0) {
           const bridge = window.YtmAndroidAuth;
           const launched =
             bridge && typeof bridge.installUpdateApk === "function"

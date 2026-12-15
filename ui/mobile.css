@@ -1,0 +1,2045 @@
+/* ============================================================================
+ * Flagship Apple Music iOS 27 Liquid Glass UI (`body.platform-mobile`)
+ * + Liquid Glass AI Mood DJ & SQLite History Styles
+ * Strictly scoped so Desktop (Windows/Linux) & Android TV (`body.platform-tv`)
+ * remain 100% untouched!
+ * ============================================================================ */
+
+:root {
+  --mob-safe-top: 0px;
+  --mob-safe-bottom: 0px;
+  --mob-safe-left: 0px;
+  --mob-safe-right: 0px;
+  --mob-topbar-h: 64px;
+  --mob-dock-h: 62px;
+  --mob-mini-h: 62px;
+  --ios-crimson: #fa243c;
+  --ios-crimson-bright: #ff375f;
+  --ios-green: #30d158;
+  --ios-spring: cubic-bezier(0.22, 1, 0.36, 1);
+  --lg-bg: rgba(28, 28, 36, 0.62);
+  --lg-bg-dense: rgba(26, 26, 34, 0.78);
+  --lg-border: 0.75px solid rgba(255, 255, 255, 0.16);
+  --lg-shadow:
+    inset 0 1px 0.5px rgba(255, 255, 255, 0.24),
+    inset 0 -0.5px 0 rgba(255, 255, 255, 0.06),
+    0 14px 36px rgba(0, 0, 0, 0.54);
+}
+
+/* ── Hide Desktop & TV Chrome Completely on Android Phones ── */
+body.platform-mobile #titlebar,
+body.platform-mobile #sidebar,
+body.platform-mobile #player-bar,
+body.platform-mobile #tv-topbar,
+body.platform-mobile #top-resize,
+body.platform-mobile #content-top-fade,
+body.platform-mobile #winter-canvas,
+body.platform-mobile #ambient-bg,
+body.platform-mobile #app-ambient-tint,
+body.platform-mobile #now-playing-view,
+body.platform-mobile #cinema-view,
+body.platform-mobile #tv-qr-modal,
+body.platform-mobile #debug-hud {
+  display: none !important;
+}
+
+body.platform-mobile {
+  background: #000000 !important;
+  color: #f5f5f7;
+  overflow: hidden;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Inter", system-ui, sans-serif;
+}
+
+body.platform-mobile input,
+body.platform-mobile textarea {
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+/* ── Living Dynamic Top Ambient Light Field (Refracts Through All Liquid Glass) ── */
+.mob-ambient-field {
+  display: none;
+}
+
+body.platform-mobile .mob-ambient-field {
+  display: block;
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background:
+    radial-gradient(
+      115% 52% at 18% -4%,
+      rgba(var(--ambient-r, 250), var(--ambient-g, 36), var(--ambient-b, 60), 0.34) 0%,
+      rgba(var(--ambient-r, 250), var(--ambient-g, 36), var(--ambient-b, 60), 0.11) 42%,
+      rgba(0, 0, 0, 0) 76%
+    ),
+    radial-gradient(
+      95% 48% at 88% 8%,
+      rgba(94, 92, 230, 0.22) 0%,
+      rgba(0, 0, 0, 0) 68%
+    ),
+    #000000;
+  transition: background 600ms ease;
+}
+
+body.platform-mobile.mob-tab-ai .mob-ambient-field {
+  background:
+    radial-gradient(
+      115% 56% at 15% -2%,
+      rgba(250, 36, 60, 0.36) 0%,
+      rgba(250, 36, 60, 0.1) 44%,
+      rgba(0, 0, 0, 0) 78%
+    ),
+    radial-gradient(
+      100% 52% at 88% 12%,
+      rgba(94, 92, 230, 0.32) 0%,
+      rgba(48, 25, 96, 0.12) 48%,
+      rgba(0, 0, 0, 0) 76%
+    ),
+    #000000;
+}
+
+body.platform-mobile .shell {
+  display: block !important;
+  position: fixed !important;
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  z-index: 1;
+}
+
+body.platform-mobile #content {
+  position: fixed !important;
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  overflow-y: auto !important;
+  overflow-x: hidden !important;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-y;
+  overscroll-behavior-y: contain;
+  padding: calc(var(--mob-topbar-h) + var(--mob-safe-top) + 12px) 16px calc(170px + var(--mob-safe-bottom)) 16px !important;
+  background: transparent !important;
+}
+
+body.platform-mobile.mob-has-mini #content {
+  padding-bottom: calc(170px + var(--mob-safe-bottom)) !important;
+}
+
+body.platform-mobile #view-root {
+  max-width: 100% !important;
+  padding: 0 0 calc(24px + var(--mob-safe-bottom)) 0 !important;
+}
+
+/* ── Floating Edge-to-Edge Liquid Glass Top Header ── */
+.mob-topbar {
+  display: none;
+}
+
+body.platform-mobile .mob-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: calc(var(--mob-topbar-h) + var(--mob-safe-top));
+  padding: calc(var(--mob-safe-top) + 6px) 16px 8px 16px;
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0.86) 0%, rgba(0, 0, 0, 0.56) 64%, rgba(0, 0, 0, 0) 100%);
+  pointer-events: none;
+  z-index: 600;
+}
+
+.mob-tb-left,
+.mob-tb-right {
+  pointer-events: auto;
+}
+
+.mob-tb-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  flex: 1;
+}
+
+.mob-tb-back {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: var(--lg-border);
+  background: rgba(28, 28, 38, 0.86);
+  box-shadow: var(--lg-shadow);
+  color: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: transform 180ms var(--ios-spring);
+}
+
+.mob-tb-back:active {
+  transform: scale(0.92);
+}
+
+.mob-tb-back.hidden {
+  display: none !important;
+}
+
+.mob-tb-title {
+  font-size: 27px;
+  font-weight: 800;
+  letter-spacing: -0.032em;
+  line-height: 1.08;
+  color: #ffffff;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-shadow: 0 2px 14px rgba(0, 0, 0, 0.45);
+}
+
+.mob-tb-right {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  flex-shrink: 0;
+}
+
+/* Floating Liquid Glass Capsule for Connect + Settings (GPU-safe blur #3 of 4) */
+.mob-glass-capsule {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 999px;
+  background: rgba(28, 28, 36, 0.72);
+  -webkit-backdrop-filter: blur(18px) saturate(170%);
+  backdrop-filter: blur(18px) saturate(170%);
+  border: var(--lg-border);
+  box-shadow: var(--lg-shadow);
+}
+
+.mob-cap-btn,
+.mob-glass-circle {
+  position: relative;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: none;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.94);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: transform 180ms var(--ios-spring), background 160ms ease;
+}
+
+.mob-glass-circle {
+  width: 40px;
+  height: 40px;
+  background: rgba(28, 28, 38, 0.84);
+  border: var(--lg-border);
+  box-shadow: var(--lg-shadow);
+}
+
+.mob-cap-btn:active,
+.mob-glass-circle:active {
+  transform: scale(0.92);
+  background: rgba(255, 255, 255, 0.16);
+}
+
+.mob-connect-dot {
+  position: absolute;
+  top: 7px;
+  right: 7px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--ios-green);
+  box-shadow: 0 0 8px rgba(48, 209, 88, 0.9);
+}
+
+.mob-connect-dot.playing {
+  background: var(--ios-crimson-bright);
+  box-shadow: 0 0 9px rgba(255, 55, 95, 0.95);
+}
+
+.mob-connect-dot.hidden {
+  display: none !important;
+}
+
+.mob-account-orb {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  background: linear-gradient(145deg, rgba(250, 36, 60, 0.85), rgba(94, 92, 230, 0.72));
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 0.42),
+    0 8px 22px rgba(250, 36, 60, 0.28);
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 800;
+  padding: 0;
+  overflow: hidden;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: transform 180ms var(--ios-spring);
+}
+
+.mob-account-orb:active {
+  transform: scale(0.92);
+}
+
+.mob-account-orb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* ── Iconic iOS 27 Detached Floating Liquid Glass Pill Tab Bar ── */
+.mob-bottom-nav {
+  display: none;
+}
+
+body.platform-mobile .mob-bottom-nav {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  align-items: center;
+  gap: 2px;
+  position: fixed;
+  left: 14px;
+  right: 14px;
+  bottom: calc(var(--mob-safe-bottom) + 10px);
+  height: var(--mob-dock-h);
+  padding: 5px 6px;
+  border-radius: 999px;
+  background: rgba(28, 28, 36, 0.72);
+  -webkit-backdrop-filter: blur(18px) saturate(170%);
+  backdrop-filter: blur(18px) saturate(170%);
+  border: 0.75px solid rgba(255, 255, 255, 0.18);
+  box-shadow:
+    inset 0 1px 0.8px rgba(255, 255, 255, 0.28),
+    inset 0 -0.5px 0 rgba(255, 255, 255, 0.08),
+    0 16px 40px rgba(0, 0, 0, 0.62);
+  z-index: 620;
+}
+
+.mob-nav-tab {
+  height: 100%;
+  min-height: 48px;
+  border: none;
+  border-radius: 999px;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.62);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  padding: 0 2px;
+  cursor: pointer;
+  transition: transform 180ms var(--ios-spring), background 200ms ease, color 180ms ease;
+}
+
+.mob-nav-tab svg {
+  width: 20px;
+  height: 20px;
+}
+
+.mob-nav-tab.active {
+  background: rgba(255, 255, 255, 0.13);
+  color: var(--ios-crimson);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22);
+}
+
+.mob-nav-tab:active {
+  transform: scale(0.93);
+}
+
+/* ── Floating Liquid Glass Mini-Player Pill (Hovers 8px Above Floating Tab Bar) ── */
+.mob-mini-player {
+  display: none;
+}
+
+body.platform-mobile .mob-mini-player.visible {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  position: fixed;
+  left: 14px;
+  right: 14px;
+  bottom: calc(var(--mob-dock-h) + var(--mob-safe-bottom) + 18px);
+  height: var(--mob-mini-h);
+  padding: 0 8px 0 9px;
+  border-radius: 22px;
+  background: rgba(34, 34, 44, 0.76);
+  -webkit-backdrop-filter: blur(18px) saturate(170%);
+  backdrop-filter: blur(18px) saturate(170%);
+  border: 0.75px solid rgba(255, 255, 255, 0.18);
+  box-shadow:
+    inset 0 1px 0.8px rgba(255, 255, 255, 0.26),
+    inset 0 -0.5px 0 rgba(255, 255, 255, 0.06),
+    0 14px 34px rgba(0, 0, 0, 0.56);
+  overflow: hidden;
+  z-index: 615;
+}
+
+.mob-mini-open-zone {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  border: none;
+  background: transparent;
+  text-align: left;
+  padding: 0;
+  color: inherit;
+  cursor: pointer;
+}
+
+.mob-mini-art {
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  object-fit: cover;
+  background: #1b1c26;
+  flex-shrink: 0;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.48);
+}
+
+.mob-mini-meta {
+  min-width: 0;
+  flex: 1;
+}
+
+.mob-mini-title {
+  font-size: 14.5px;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  color: #ffffff;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.mob-mini-artist {
+  font-size: 12.5px;
+  color: rgba(255, 255, 255, 0.66);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  margin-top: 1px;
+}
+
+.mob-mini-actions {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  flex-shrink: 0;
+}
+
+.mob-mini-btn {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  border: none;
+  background: transparent;
+  color: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: transform 180ms var(--ios-spring), background 160ms ease;
+}
+
+.mob-mini-btn:active {
+  transform: scale(0.9);
+  background: rgba(255, 255, 255, 0.14);
+}
+
+.mob-mini-progress {
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  bottom: 2px;
+  height: 2px;
+  background: rgba(255, 255, 255, 0.12);
+  border-radius: 999px;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.mob-mini-progress-fill {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, var(--ios-crimson), var(--ios-crimson-bright));
+  box-shadow: 0 0 8px rgba(250, 36, 60, 0.75);
+  border-radius: 999px;
+}
+
+/* ── Refractive Scrim & Floating iOS 27 Liquid Glass Bottom Sheets (Connect / Settings / Account) ── */
+.mob-sheet-scrim {
+  display: none;
+}
+
+body.platform-mobile .mob-sheet-scrim {
+  display: block;
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.68);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 220ms ease;
+  z-index: 1580;
+}
+
+body.platform-mobile .mob-sheet-scrim.open {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.mob-sheet-grabber {
+  display: none;
+}
+
+body.platform-mobile .mob-glass-sheet {
+  position: fixed !important;
+  left: 10px !important;
+  right: 10px !important;
+  bottom: calc(var(--mob-safe-bottom) + 10px) !important;
+  top: auto !important;
+  width: auto !important;
+  max-width: none !important;
+  max-height: 80vh !important;
+  overflow-y: auto !important;
+  -webkit-overflow-scrolling: touch;
+  border-radius: 32px !important;
+  padding: 12px 18px 20px 18px !important;
+  background: rgba(24, 24, 34, 0.88) !important;
+  border: 0.75px solid rgba(255, 255, 255, 0.18) !important;
+  box-shadow:
+    inset 0 1px 0.8px rgba(255, 255, 255, 0.24),
+    0 0 0 0.75px rgba(255, 255, 255, 0.12),
+    0 24px 64px rgba(0, 0, 0, 0.72) !important;
+  z-index: 1600 !important;
+  transform: translate3d(0, 28px, 0) scale(0.98) !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+  transition: transform 260ms var(--ios-spring), opacity 200ms ease !important;
+}
+
+body.platform-mobile .mob-glass-sheet.open {
+  display: block !important;
+  -webkit-backdrop-filter: blur(18px) saturate(170%) !important;
+  backdrop-filter: blur(18px) saturate(170%) !important;
+  transform: translate3d(0, 0, 0) scale(1) !important;
+  opacity: 1 !important;
+  pointer-events: auto !important;
+}
+
+body.platform-mobile .mob-glass-sheet .mob-sheet-grabber {
+  display: block;
+  width: 38px;
+  height: 4px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.34);
+  margin: 0 auto 14px auto;
+}
+
+/* ── Apple Music Catalog Polish (Home, Search, Library, Detail) ── */
+body.platform-mobile .home-shelf,
+body.platform-mobile .shelf,
+body.platform-mobile .section {
+  margin-bottom: 26px !important;
+}
+
+body.platform-mobile .section-head,
+body.platform-mobile .shelf-head {
+  padding: 0 2px 12px 2px !important;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+body.platform-mobile .section-title,
+body.platform-mobile .shelf-title,
+body.platform-mobile h2 {
+  font-size: 22px !important;
+  font-weight: 800 !important;
+  letter-spacing: -0.026em !important;
+  color: #ffffff;
+}
+
+body.platform-mobile .carousel-grid,
+body.platform-mobile .track-carousel-grid,
+body.platform-mobile .card-grid {
+  display: flex !important;
+  flex-direction: row !important;
+  flex-wrap: nowrap !important;
+  gap: 13px !important;
+  overflow-x: auto !important;
+  overflow-y: hidden !important;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-x pan-y;
+  scroll-snap-type: x proximity;
+  padding: 2px 2px 10px 2px !important;
+  scrollbar-width: none;
+}
+
+body.platform-mobile .carousel-grid::-webkit-scrollbar,
+body.platform-mobile .track-carousel-grid::-webkit-scrollbar,
+body.platform-mobile .card-grid::-webkit-scrollbar {
+  display: none;
+}
+
+body.platform-mobile .card,
+body.platform-mobile .track-carousel-grid > .qp-row {
+  flex: 0 0 148px !important;
+  width: 148px !important;
+  min-width: 148px !important;
+  max-width: 148px !important;
+  padding: 0 !important;
+  background: transparent !important;
+  border: none !important;
+  scroll-snap-align: start;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 8px !important;
+  transition: transform 180ms var(--ios-spring);
+}
+
+body.platform-mobile .card:active,
+body.platform-mobile .track-carousel-grid > .qp-row:active {
+  transform: scale(0.95);
+}
+
+body.platform-mobile .card-art,
+body.platform-mobile .track-carousel-grid > .qp-row .art-box {
+  width: 148px !important;
+  height: 148px !important;
+  border-radius: 14px !important;
+  overflow: hidden !important;
+  border: 0.75px solid rgba(255, 255, 255, 0.14) !important;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.46) !important;
+}
+
+body.platform-mobile .card-title,
+body.platform-mobile .track-carousel-grid > .qp-row .qp-title {
+  font-size: 14px !important;
+  font-weight: 700 !important;
+  letter-spacing: -0.015em;
+  line-height: 1.24 !important;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: #ffffff;
+}
+
+body.platform-mobile .card-sub,
+body.platform-mobile .track-carousel-grid > .qp-row .qp-sub {
+  font-size: 12.5px !important;
+  color: rgba(255, 255, 255, 0.58) !important;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+body.platform-mobile .quick-picks-grid {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 4px !important;
+}
+
+body.platform-mobile .quick-picks-grid > .qp-row,
+body.platform-mobile .track-row {
+  width: 100% !important;
+  box-sizing: border-box !important;
+  height: 62px !important;
+  min-height: 62px !important;
+  padding: 7px 6px !important;
+  border-radius: 14px !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 12px !important;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  transition: background 150ms ease, transform 180ms var(--ios-spring);
+}
+
+body.platform-mobile .quick-picks-grid > .qp-row:active,
+body.platform-mobile .track-row:active {
+  background: rgba(255, 255, 255, 0.08) !important;
+  transform: scale(0.985);
+}
+
+body.platform-mobile .quick-picks-grid > .qp-row .art-box,
+body.platform-mobile .track-row .tr-art,
+body.platform-mobile .track-row .art-box {
+  flex: 0 0 48px !important;
+  width: 48px !important;
+  height: 48px !important;
+  min-width: 48px !important;
+  border-radius: 10px !important;
+  overflow: hidden !important;
+}
+
+body.platform-mobile .quick-picks-grid > .qp-row .art-box img,
+body.platform-mobile .track-row .tr-art img,
+body.platform-mobile .track-row .art-box img,
+body.platform-mobile .track-row img {
+  width: 48px !important;
+  height: 48px !important;
+  object-fit: cover !important;
+  border-radius: 10px !important;
+  display: block !important;
+}
+
+body.platform-mobile .quick-picks-grid > .qp-row .qp-info,
+body.platform-mobile .track-row .tr-main,
+body.platform-mobile .track-row .tr-info,
+body.platform-mobile .track-row .tr-compact-main,
+body.platform-mobile .track-row > div:nth-child(3) {
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+  overflow: hidden !important;
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: center !important;
+  gap: 2px !important;
+}
+
+body.platform-mobile .track-row .tr-title,
+body.platform-mobile .track-row .tr-sub,
+body.platform-mobile .track-row .tr-main .tr-artist,
+body.platform-mobile .track-row .tr-info .tr-artist,
+body.platform-mobile .track-row > div:nth-child(3) .tr-artist,
+body.platform-mobile .quick-picks-grid > .qp-row .qp-title,
+body.platform-mobile .quick-picks-grid > .qp-row .qp-sub {
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  display: block !important;
+}
+
+body.platform-mobile .track-row .tr-title {
+  font-size: 15px !important;
+  font-weight: 600 !important;
+  line-height: 1.25 !important;
+  color: #ffffff !important;
+}
+
+body.platform-mobile .track-row .tr-sub,
+body.platform-mobile .track-row .tr-main .tr-artist,
+body.platform-mobile .track-row > div:nth-child(3) .tr-artist {
+  font-size: 13px !important;
+  line-height: 1.22 !important;
+  color: rgba(235, 235, 245, 0.58) !important;
+}
+
+body.platform-mobile .track-row .tr-dur {
+  flex: 0 0 auto !important;
+  margin-left: auto !important;
+  text-align: right !important;
+  font-size: 12.5px !important;
+  font-variant-numeric: tabular-nums;
+  color: rgba(235, 235, 245, 0.52) !important;
+  white-space: nowrap !important;
+  min-width: 34px !important;
+}
+
+body.platform-mobile .track-row .tr-actions {
+  flex: 0 0 auto !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: flex-end !important;
+  gap: 2px !important;
+  opacity: 1 !important;
+  width: auto !important;
+}
+
+body.platform-mobile .track-row .tr-actions [data-pladd-idx],
+body.platform-mobile .track-row .tr-actions [data-qadd-idx],
+body.platform-mobile .track-row .tr-actions [data-list-pladd-key],
+body.platform-mobile .track-row .tr-actions [data-list-qadd-key] {
+  display: none !important;
+}
+
+body.platform-mobile .track-row .tr-actions .icon-btn {
+  width: 34px !important;
+  height: 34px !important;
+  flex-shrink: 0 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+
+body.platform-mobile .track-row .tr-num,
+body.platform-mobile .track-row .tr-album,
+body.platform-mobile .track-row > .tr-artist,
+body.platform-mobile .track-row .tr-bpm-col,
+body.platform-mobile .track-head,
+body.platform-mobile #vlist-table-head,
+body.platform-mobile .vlist-controls-bar,
+body.platform-mobile #btn-toggle-compact-table,
+body.platform-mobile .local-filter-bar,
+body.platform-mobile #btn-detail-export,
+body.platform-mobile #btn-export-playlist,
+body.platform-mobile #btn-lib-export-liked,
+body.platform-mobile #btn-import-playlist,
+body.platform-mobile #btn-lib-import,
+body.platform-mobile #btn-detail-copy-link,
+body.platform-mobile .btn-copy-link,
+body.platform-mobile [data-action="copy-link"],
+body.platform-mobile #btn-detail-dups,
+body.platform-mobile .carousel-arrow,
+body.platform-mobile .shelf-arrows {
+  display: none !important;
+}
+
+body.platform-mobile .detail-hero,
+body.platform-mobile .hero {
+  flex-direction: column !important;
+  align-items: center !important;
+  text-align: center !important;
+  gap: 14px !important;
+  padding: 8px 4px 18px 4px !important;
+  margin-bottom: 10px !important;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+
+body.platform-mobile .hero-meta {
+  width: 100% !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  gap: 6px !important;
+}
+
+body.platform-mobile .hero-kind {
+  font-size: 11px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.08em !important;
+  text-transform: uppercase !important;
+  color: rgba(255, 79, 109, 0.92) !important;
+}
+
+body.platform-mobile .hero-title {
+  font-size: 24px !important;
+  font-weight: 800 !important;
+  letter-spacing: -0.028em !important;
+  line-height: 1.15 !important;
+  color: #ffffff !important;
+  margin: 0 !important;
+}
+
+body.platform-mobile .hero-sub {
+  font-size: 13.5px !important;
+  color: rgba(235, 235, 245, 0.62) !important;
+}
+
+body.platform-mobile .hero-art-wrap,
+body.platform-mobile .hero-art {
+  width: 224px !important;
+  height: 224px !important;
+  border-radius: 18px !important;
+  box-shadow: 0 20px 52px rgba(0, 0, 0, 0.62) !important;
+}
+
+body.platform-mobile .hero-actions {
+  display: grid !important;
+  grid-template-columns: 1fr 1fr !important;
+  gap: 10px !important;
+  width: 100% !important;
+  max-width: 340px !important;
+  margin: 6px auto 0 auto !important;
+}
+
+body.platform-mobile .hero-actions button {
+  width: 100% !important;
+  height: 48px !important;
+  min-height: 48px !important;
+  padding: 0 16px !important;
+  border-radius: 14px !important;
+  font-size: 15px !important;
+  font-weight: 700 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  transition: transform 180ms var(--ios-spring);
+}
+
+body.platform-mobile .hero-actions button:active {
+  transform: scale(0.96) !important;
+}
+
+body.platform-mobile .hero-actions #btn-detail-play,
+body.platform-mobile .hero-actions .btn-primary {
+  background: linear-gradient(135deg, #fa243c, #ff375f) !important;
+  border: 0.75px solid rgba(255, 130, 152, 0.44) !important;
+  box-shadow:
+    inset 0 1px 0.6px rgba(255, 255, 255, 0.34),
+    0 10px 26px rgba(250, 36, 60, 0.34) !important;
+  color: #ffffff !important;
+  font-weight: 800 !important;
+}
+
+body.platform-mobile .hero-actions #btn-detail-shuffle,
+body.platform-mobile .hero-actions .btn-secondary {
+  background: rgba(255, 255, 255, 0.12) !important;
+  border: 0.75px solid rgba(255, 255, 255, 0.16) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18) !important;
+  color: #ffffff !important;
+}
+
+body.platform-mobile .empty-card {
+  background: linear-gradient(160deg, rgba(30, 30, 42, 0.84), rgba(20, 20, 28, 0.88)) !important;
+  border: 0.75px solid rgba(255, 255, 255, 0.12) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 12px 32px rgba(0, 0, 0, 0.44) !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+
+body.platform-mobile .chip-bar {
+  display: flex !important;
+  flex-wrap: nowrap !important;
+  overflow-x: auto !important;
+  gap: 8px !important;
+  padding-bottom: 8px !important;
+  scrollbar-width: none;
+}
+
+body.platform-mobile .chip-bar .chip {
+  min-height: 38px !important;
+  padding: 0 16px !important;
+  border-radius: 999px !important;
+  font-size: 13.5px !important;
+  font-weight: 700 !important;
+  flex-shrink: 0 !important;
+  background: rgba(255, 255, 255, 0.08) !important;
+  border: 0.75px solid rgba(255, 255, 255, 0.14) !important;
+}
+
+body.platform-mobile .chip-bar .chip.active {
+  background: linear-gradient(135deg, var(--ios-crimson), var(--ios-crimson-bright)) !important;
+  border-color: transparent !important;
+  color: #ffffff !important;
+}
+
+/* Floating Liquid Glass Pill Search Bar (GPU-safe specular gradient, no scroll FBO blur) */
+.mob-search-box {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: linear-gradient(160deg, rgba(32, 32, 44, 0.86), rgba(22, 22, 30, 0.88));
+  border: 0.75px solid rgba(255, 255, 255, 0.14);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.18),
+    0 10px 28px rgba(0, 0, 0, 0.44);
+  border-radius: 999px;
+  padding: 5px 6px 5px 16px;
+  margin-bottom: 18px;
+  min-height: 50px;
+}
+
+.mob-search-input {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  background: transparent;
+  color: #ffffff;
+  font-size: 15.5px;
+  outline: none;
+}
+
+.mob-search-input::placeholder {
+  color: rgba(255, 255, 255, 0.46);
+}
+
+.mob-search-go {
+  min-height: 38px;
+  padding: 0 16px;
+  border-radius: 999px;
+  border: none;
+  background: linear-gradient(135deg, var(--ios-crimson), var(--ios-crimson-bright));
+  box-shadow: inset 0 1px 0.5px rgba(255, 255, 255, 0.34);
+  color: #ffffff;
+  font-size: 13.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+/* ── Apple Music iOS 27 Full-Screen Now Playing Sheet (`#mob-np-sheet`) ── */
+.mob-np-sheet {
+  display: none;
+}
+
+body.platform-mobile .mob-np-sheet {
+  display: flex;
+  flex-direction: column;
+  position: fixed;
+  inset: 0;
+  padding: calc(var(--mob-safe-top) + 10px) 22px calc(var(--mob-safe-bottom) + 18px) 22px;
+  background:
+    radial-gradient(
+      110% 62% at 50% 18%,
+      rgba(var(--ambient-r, 250), var(--ambient-g, 36), var(--ambient-b, 60), 0.52) 0%,
+      rgba(var(--ambient-r, 250), var(--ambient-g, 36), var(--ambient-b, 60), 0.16) 46%,
+      rgba(8, 8, 12, 0.98) 82%
+    ),
+    #060609;
+  z-index: 950;
+  transform: translate3d(0, 100%, 0);
+  transition: transform 280ms var(--ios-spring);
+  pointer-events: none;
+  overflow: hidden;
+}
+
+body.platform-mobile .mob-np-sheet.open {
+  transform: translate3d(0, 0, 0);
+  pointer-events: auto;
+}
+
+.mob-np-grabber {
+  width: 40px;
+  height: 5px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.34);
+  margin: 0 auto 8px auto;
+  flex-shrink: 0;
+}
+
+.mob-np-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 44px;
+  flex-shrink: 0;
+}
+
+.mob-np-head-label {
+  font-size: 11.5px;
+  font-weight: 800;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.68);
+}
+
+.mob-np-body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 14px;
+  overflow: hidden;
+}
+
+.mob-np-cover-stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  flex: 1;
+  min-height: 0;
+}
+
+.mob-np-art {
+  width: min(80vw, 330px);
+  height: min(80vw, 330px);
+  border-radius: 20px;
+  object-fit: cover;
+  background: #171722;
+  border: 0.75px solid rgba(255, 255, 255, 0.18);
+  box-shadow: 0 28px 64px rgba(0, 0, 0, 0.68);
+  transform: scale(0.85);
+  transition: transform 420ms var(--ios-spring);
+}
+
+.mob-np-art.is-playing {
+  transform: scale(1);
+}
+
+.mob-np-panel-stage {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  background: linear-gradient(160deg, rgba(28, 28, 38, 0.82), rgba(18, 18, 26, 0.88));
+  border: var(--lg-border);
+  box-shadow: var(--lg-shadow);
+  border-radius: 24px;
+  padding: 16px;
+}
+
+.mob-np-panel-stage.hidden,
+.mob-np-cover-stage.hidden {
+  display: none !important;
+}
+
+.mob-np-dock {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.mob-np-meta-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.mob-np-titles {
+  min-width: 0;
+  flex: 1;
+}
+
+.mob-np-title {
+  font-size: 21px;
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  color: #ffffff;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.mob-np-artist {
+  font-size: 15.5px;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.7);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  margin-top: 2px;
+}
+
+/* Thick Liquid Glass Pill Scrubber */
+.mob-np-scrub {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.mob-np-range {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 6px;
+  border-radius: 999px;
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0.92) 0%,
+    rgba(255, 255, 255, 0.92) var(--mob-scrub-pct, 0%),
+    rgba(255, 255, 255, 0.22) var(--mob-scrub-pct, 0%),
+    rgba(255, 255, 255, 0.22) 100%
+  );
+  outline: none;
+  margin: 8px 0 2px 0;
+}
+
+.mob-np-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
+}
+
+.mob-np-times {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.62);
+  font-variant-numeric: tabular-nums;
+}
+
+.mob-np-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 4px 2px;
+}
+
+.mob-np-ctrl {
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  border: none;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.9);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: transform 180ms var(--ios-spring);
+}
+
+.mob-np-ctrl.active {
+  color: var(--ios-crimson-bright);
+}
+
+.mob-np-ctrl.play {
+  width: 68px;
+  height: 68px;
+  background: rgba(255, 255, 255, 0.96);
+  color: #09090d;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.48);
+}
+
+.mob-np-ctrl:active {
+  transform: scale(0.9);
+}
+
+.mob-np-action-capsule {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 5px;
+  padding: 5px;
+  border-radius: 999px;
+  background: linear-gradient(160deg, rgba(32, 32, 44, 0.86), rgba(22, 22, 30, 0.88));
+  border: var(--lg-border);
+  box-shadow: var(--lg-shadow);
+}
+
+.mob-np-pill {
+  min-height: 40px;
+  border-radius: 999px;
+  border: none;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.86);
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 180ms var(--ios-spring), background 180ms ease;
+}
+
+.mob-np-pill:active {
+  transform: scale(0.94);
+}
+
+.mob-np-pill.active {
+  background: rgba(255, 255, 255, 0.18);
+  color: #ffffff;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25);
+}
+
+.mob-np-pill.ai-cta {
+  background: linear-gradient(135deg, var(--ios-crimson), var(--ios-crimson-bright));
+  color: #ffffff;
+  box-shadow: inset 0 1px 0.5px rgba(255, 255, 255, 0.34);
+}
+
+.mob-np-lyric-line {
+  padding: 8px 4px;
+  font-size: 17px;
+  font-weight: 700;
+  color: rgba(255, 255, 255, 0.42);
+  line-height: 1.4;
+}
+
+.mob-np-lyric-line.active {
+  color: #ffffff;
+  font-weight: 800;
+}
+
+.mob-np-qrow {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 8px;
+  border-radius: 14px;
+  margin-bottom: 4px;
+}
+
+.mob-np-qrow.active {
+  background: rgba(250, 36, 60, 0.24);
+}
+
+.mob-np-qrow img {
+  width: 46px;
+  height: 46px;
+  border-radius: 10px;
+  object-fit: cover;
+  flex-shrink: 0;
+}
+
+/* ============================================================================
+ * Flagship iOS 27 Liquid Glass AI Mood DJ & SQLite History UI
+ * ============================================================================ */
+.ai-lab-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+  max-width: 720px;
+  margin: 0 auto;
+  padding-bottom: 24px;
+}
+
+.ai-card {
+  background: linear-gradient(160deg, rgba(32, 32, 44, 0.86), rgba(22, 22, 30, 0.88));
+  border: 0.75px solid rgba(255, 255, 255, 0.13);
+  box-shadow:
+    inset 0 1px 0.6px rgba(255, 255, 255, 0.18),
+    inset 0 -0.5px 0 rgba(255, 255, 255, 0.05),
+    0 14px 34px rgba(0, 0, 0, 0.48);
+  border-radius: 28px;
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.ai-card.ai-card-compact {
+  border-radius: 24px;
+  padding: 13px 16px;
+  gap: 10px;
+}
+
+.ai-card.ai-card-error {
+  background: linear-gradient(155deg, rgba(250, 36, 60, 0.2), rgba(34, 20, 28, 0.7));
+  border-color: rgba(255, 69, 96, 0.34);
+}
+
+.ai-card.ai-card-warn {
+  background: linear-gradient(155deg, rgba(255, 159, 10, 0.18), rgba(34, 28, 20, 0.7));
+  border-color: rgba(255, 179, 64, 0.32);
+}
+
+.ai-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.ai-card-title {
+  font-size: 17px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: #ffffff;
+}
+
+.ai-card-sub {
+  font-size: 12.5px;
+  color: rgba(255, 255, 255, 0.62);
+  line-height: 1.4;
+}
+
+.ai-conn-toggle {
+  border: 0.75px solid rgba(255, 255, 255, 0.18);
+  background: rgba(255, 255, 255, 0.1);
+  color: #ffffff;
+  border-radius: 999px;
+  padding: 7px 14px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 180ms var(--ios-spring);
+}
+
+.ai-conn-toggle:active {
+  transform: scale(0.94);
+}
+
+.ai-conn-body {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding-top: 10px;
+  border-top: 0.75px solid rgba(255, 255, 255, 0.1);
+}
+
+.ai-conn-body.hidden {
+  display: none !important;
+}
+
+.ai-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.ai-input,
+.ai-textarea {
+  width: 100%;
+  box-sizing: border-box;
+  border-radius: 18px;
+  border: 0.75px solid rgba(255, 255, 255, 0.14);
+  background: rgba(0, 0, 0, 0.34);
+  box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.35);
+  color: #ffffff;
+  font-size: 15px;
+  padding: 13px 15px;
+  outline: none;
+  font-family: inherit;
+  transition: border-color 180ms ease, background 180ms ease;
+}
+
+.ai-input:focus,
+.ai-textarea:focus {
+  border-color: rgba(255, 55, 95, 0.68);
+  background: rgba(0, 0, 0, 0.48);
+}
+
+.ai-textarea {
+  min-height: 90px;
+  resize: vertical;
+  line-height: 1.45;
+}
+
+/* Liquid Glass Segmented Pill Switcher (GPU-safe specular surface) */
+.ai-seg {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 999px;
+  background: rgba(24, 24, 34, 0.86);
+  border: 0.75px solid rgba(255, 255, 255, 0.14);
+  box-shadow: inset 0 1px 0.5px rgba(255, 255, 255, 0.16);
+}
+
+.ai-seg-btn {
+  min-height: 42px;
+  border: none;
+  border-radius: 999px;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.66);
+  font-size: 13.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 180ms var(--ios-spring), background 200ms ease, color 180ms ease;
+}
+
+.ai-seg-btn:active {
+  transform: scale(0.96);
+}
+
+.ai-seg-btn.active {
+  background: rgba(255, 255, 255, 0.18);
+  color: #ffffff;
+  box-shadow:
+    inset 0 1px 0.6px rgba(255, 255, 255, 0.32),
+    0 4px 14px rgba(0, 0, 0, 0.28);
+}
+
+.ai-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.ai-chip {
+  min-height: 36px;
+  padding: 7px 14px;
+  border-radius: 999px;
+  border: 0.75px solid rgba(255, 255, 255, 0.15);
+  background: rgba(255, 255, 255, 0.08);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18);
+  color: rgba(255, 255, 255, 0.92);
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 180ms var(--ios-spring), background 160ms ease;
+}
+
+.ai-chip:active {
+  transform: scale(0.94);
+  background: rgba(250, 36, 60, 0.3);
+}
+
+/* ── Sleek Animated iOS 27 Liquid Glass Pill Toggle Switch (Zero Raw Checkboxes!) ── */
+.ai-switch-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 14px;
+  color: rgba(255, 255, 255, 0.92);
+  cursor: pointer;
+}
+
+.ai-ios-switch {
+  position: relative;
+  display: inline-block;
+  width: 48px;
+  height: 28px;
+  flex-shrink: 0;
+}
+
+.ai-ios-switch input {
+  opacity: 0;
+  width: 0;
+  height: 0;
+  position: absolute;
+}
+
+.ai-ios-slider {
+  position: absolute;
+  inset: 0;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.16);
+  border: 0.75px solid rgba(255, 255, 255, 0.18);
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.35);
+  transition: background 240ms var(--ios-spring), box-shadow 240ms ease;
+}
+
+.ai-ios-slider::before {
+  content: "";
+  position: absolute;
+  left: 2.5px;
+  top: 2px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: linear-gradient(180deg, #ffffff 0%, #eaeaf0 100%);
+  box-shadow:
+    0 2px 8px rgba(0, 0, 0, 0.42),
+    inset 0 1px 0.5px rgba(255, 255, 255, 0.9);
+  transition: transform 240ms var(--ios-spring);
+}
+
+.ai-ios-switch input:checked + .ai-ios-slider {
+  background: var(--ios-crimson);
+  border-color: rgba(255, 110, 132, 0.5);
+  box-shadow: 0 0 16px rgba(250, 36, 60, 0.45);
+}
+
+.ai-ios-switch.green input:checked + .ai-ios-slider {
+  background: var(--ios-green);
+  border-color: rgba(110, 240, 145, 0.5);
+  box-shadow: 0 0 16px rgba(48, 209, 88, 0.42);
+}
+
+.ai-ios-switch input:checked + .ai-ios-slider::before {
+  transform: translate3d(20px, 0, 0);
+}
+
+/* Signature Apple Music Crimson Liquid Primary Pill Button */
+.ai-btn-primary {
+  min-height: 52px;
+  border-radius: 999px;
+  border: none;
+  background: linear-gradient(135deg, #fa243c 0%, #ff375f 100%);
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 0.38),
+    0 10px 28px rgba(250, 36, 60, 0.38);
+  color: #ffffff;
+  font-size: 15.5px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  padding: 0 22px;
+  cursor: pointer;
+  flex: 1;
+  transition: transform 180ms var(--ios-spring), opacity 180ms ease;
+}
+
+.ai-btn-primary:active {
+  transform: scale(0.96);
+}
+
+.ai-btn-primary:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.ai-btn-secondary {
+  min-height: 46px;
+  border-radius: 999px;
+  border: 0.75px solid rgba(255, 255, 255, 0.18);
+  background: rgba(255, 255, 255, 0.11);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22);
+  color: #ffffff;
+  font-size: 13.5px;
+  font-weight: 700;
+  padding: 0 16px;
+  cursor: pointer;
+  transition: transform 180ms var(--ios-spring);
+}
+
+.ai-btn-secondary:active {
+  transform: scale(0.95);
+}
+
+.ai-btn-danger {
+  min-height: 46px;
+  border-radius: 999px;
+  border: 0.75px solid rgba(255, 69, 58, 0.46);
+  background: rgba(255, 69, 58, 0.18);
+  color: #ff9f99;
+  font-size: 13.5px;
+  font-weight: 700;
+  padding: 0 16px;
+  cursor: pointer;
+  transition: transform 180ms var(--ios-spring);
+}
+
+.ai-btn-danger:active {
+  transform: scale(0.95);
+}
+
+.ai-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 700;
+}
+
+.ai-badge.ok {
+  background: rgba(48, 209, 88, 0.2);
+  color: #7bf29a;
+  border: 0.75px solid rgba(48, 209, 88, 0.42);
+}
+
+.ai-badge.pending {
+  background: rgba(255, 159, 10, 0.22);
+  color: #ffd17a;
+  border: 0.75px solid rgba(255, 159, 10, 0.42);
+}
+
+.ai-badge.err {
+  background: rgba(255, 69, 58, 0.22);
+  color: #ffaba5;
+  border: 0.75px solid rgba(255, 69, 58, 0.44);
+}
+
+.ai-badge.accent {
+  background: linear-gradient(135deg, rgba(250, 36, 60, 0.3), rgba(94, 92, 230, 0.3));
+  color: #ffffff;
+  border: 0.75px solid rgba(255, 255, 255, 0.24);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22);
+}
+
+.ai-metrics-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 9px;
+}
+
+.ai-metric {
+  background: rgba(255, 255, 255, 0.07);
+  border: 0.75px solid rgba(255, 255, 255, 0.11);
+  border-radius: 16px;
+  padding: 11px 9px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.ai-metric-val {
+  font-size: 18px;
+  font-weight: 800;
+  color: #ffffff;
+  font-variant-numeric: tabular-nums;
+}
+
+.ai-metric-lbl {
+  font-size: 11px;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.58);
+}
+
+.ai-metric-bar {
+  width: 100%;
+  height: 4px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.12);
+  overflow: hidden;
+  margin-top: 2px;
+}
+
+.ai-metric-bar-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--ios-crimson), #ff7a90);
+}
+
+.ai-conf-bar {
+  height: 6px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.12);
+  overflow: hidden;
+}
+
+.ai-conf-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #ff9f0a, #30d158);
+  border-radius: 999px;
+}
+
+.ai-note {
+  font-size: 13px;
+  line-height: 1.5;
+  color: rgba(255, 255, 255, 0.8);
+  background: rgba(255, 255, 255, 0.06);
+  border: 0.75px solid rgba(255, 255, 255, 0.1);
+  border-radius: 16px;
+  padding: 11px 13px;
+}
+
+.ai-note.pers {
+  background: rgba(94, 92, 230, 0.2);
+  border-color: rgba(145, 143, 255, 0.36);
+  color: #e4e3ff;
+}
+
+.ai-note.warn {
+  background: rgba(255, 159, 10, 0.16);
+  border-color: rgba(255, 180, 60, 0.34);
+  color: #ffe3b0;
+}
+
+.ai-note.err {
+  background: rgba(255, 69, 58, 0.16);
+  border-color: rgba(255, 100, 92, 0.36);
+  color: #ffd0cd;
+}
+
+.ai-seed-list {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.ai-seed-btn {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  text-align: left;
+  padding: 12px 13px;
+  border-radius: 18px;
+  border: 0.75px solid rgba(255, 255, 255, 0.13);
+  background: rgba(255, 255, 255, 0.07);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16);
+  color: #ffffff;
+  cursor: pointer;
+  transition: transform 180ms var(--ios-spring), background 160ms ease;
+}
+
+.ai-seed-btn:active {
+  transform: scale(0.97);
+  background: rgba(250, 36, 60, 0.24);
+}
+
+.ai-seed-play-orb {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--ios-crimson), var(--ios-crimson-bright));
+  box-shadow: inset 0 1px 0.5px rgba(255, 255, 255, 0.35), 0 4px 14px rgba(250, 36, 60, 0.38);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.ai-seed-title {
+  font-size: 14.5px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.ai-seed-sub {
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.62);
+  margin-top: 2px;
+}
+
+.ai-spinner {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 3px solid rgba(255, 255, 255, 0.18);
+  border-top-color: var(--ios-crimson-bright);
+  animation: aiSpin 0.8s linear infinite;
+}
+
+@keyframes aiSpin {
+  to { transform: rotate(360deg); }
+}
+
+.ai-hist-item {
+  width: 100%;
+  text-align: left;
+  border: 0.75px solid rgba(255, 255, 255, 0.13);
+  background: linear-gradient(160deg, rgba(32, 32, 44, 0.84), rgba(22, 22, 30, 0.86));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.16),
+    0 12px 30px rgba(0, 0, 0, 0.44);
+  border-radius: 22px;
+  padding: 15px 16px;
+  color: #ffffff;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  cursor: pointer;
+  transition: transform 180ms var(--ios-spring);
+}
+
+.ai-hist-item:active {
+  transform: scale(0.97);
+}
+
+.ai-modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.7);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  z-index: 1700;
+  padding: 14px 10px calc(var(--mob-safe-bottom) + 10px) 10px;
+}
+
+.ai-modal-sheet {
+  width: 100%;
+  max-width: 560px;
+  max-height: 82vh;
+  overflow-y: auto;
+  background: rgba(24, 24, 34, 0.88);
+  -webkit-backdrop-filter: blur(18px) saturate(170%);
+  backdrop-filter: blur(18px) saturate(170%);
+  border: 0.75px solid rgba(255, 255, 255, 0.18);
+  box-shadow:
+    inset 0 1px 0.8px rgba(255, 255, 255, 0.24),
+    0 24px 64px rgba(0, 0, 0, 0.74);
+  border-radius: 32px;
+  padding: 14px 18px 20px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+}
+
+.ai-modal-grabber {
+  width: 38px;
+  height: 4px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.34);
+  margin: 0 auto 2px auto;
+}
+
+/* ── Mobile Search Discovery State ──────────────────────────────────────────── */
+body.platform-mobile .mob-search-discovery {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding: 6px 2px 16px 2px;
+}
+
+body.platform-mobile .mob-discovery-group {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* ── AI DJ 1-Tap Vibe Mix CTA & Orb Spinner ─────────────────────────────────── */
+.ai-vibe-mix-btn {
+  width: 100%;
+  min-height: 48px;
+  padding: 0 18px;
+  border-radius: 999px;
+  border: 0.75px solid rgba(255, 130, 152, 0.48);
+  background: linear-gradient(135deg, rgba(250, 36, 60, 0.92), rgba(255, 79, 109, 0.92));
+  box-shadow:
+    inset 0 1px 0.8px rgba(255, 255, 255, 0.38),
+    0 10px 26px rgba(250, 36, 60, 0.34);
+  color: #ffffff;
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  cursor: pointer;
+  transition: transform 180ms var(--ios-spring), opacity 160ms ease;
+}
+
+.ai-vibe-mix-btn:active {
+  transform: scale(0.96);
+}
+
+.ai-vibe-mix-btn:disabled {
+  opacity: 0.72;
+  cursor: default;
+}
+
+.ai-orb-spinner {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 2.2px solid rgba(255, 255, 255, 0.28);
+  border-top-color: #ffffff;
+  display: inline-block;
+  animation: aiSpin 0.75s linear infinite;
+  flex-shrink: 0;
+}
+
+.ai-orb-spinner.sm {
+  width: 14px;
+  height: 14px;
+  border-width: 2px;
+}
+
+/* ── Live YouTube Music Vibe Playlists Carousel inside AI DJ ────────────────── */
+.ai-vibe-section {
+  display: flex;
+  flex-direction: column;
+  padding-top: 2px;
+}
+
+.ai-vibe-status-line {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12.5px;
+  color: rgba(255, 255, 255, 0.68);
+  margin-bottom: 10px;
+}
+
+.ai-vibe-carousel {
+  display: flex;
+  gap: 12px;
+  overflow-x: auto;
+  padding: 2px 2px 6px 2px;
+  margin: 0 -2px;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-x;
+  scrollbar-width: none;
+}
+
+.ai-vibe-carousel::-webkit-scrollbar {
+  display: none;
+}
+
+.ai-vibe-card {
+  flex: 0 0 136px;
+  width: 136px;
+  padding: 8px;
+  border-radius: 20px;
+  border: 0.75px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.06);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.18),
+    0 8px 20px rgba(0, 0, 0, 0.34);
+  color: #ffffff;
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  cursor: pointer;
+  transition: transform 180ms var(--ios-spring), background 160ms ease;
+}
+
+.ai-vibe-card:active {
+  transform: scale(0.95);
+  background: rgba(250, 36, 60, 0.22);
+}
+
+.ai-vibe-art-wrap {
+  position: relative;
+  width: 120px;
+  height: 120px;
+  border-radius: 14px;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.08);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.38);
+}
+
+.ai-vibe-art {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.ai-vibe-art-empty {
+  background: linear-gradient(135deg, rgba(250, 36, 60, 0.45), rgba(88, 86, 214, 0.55));
+}
+
+.ai-vibe-badge {
+  position: absolute;
+  top: 7px;
+  right: 7px;
+  padding: 3px 8px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  color: #ffffff;
+  background: rgba(250, 36, 60, 0.92);
+  border: 0.6px solid rgba(255, 190, 200, 0.45);
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.4);
+}
+
+.ai-vibe-title {
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.28;
+  letter-spacing: -0.01em;
+  color: #ffffff;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.ai-vibe-sub {
+  font-size: 11px;
+  color: rgba(255, 255, 255, 0.6);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ai-vibe-skel {
+  flex: 0 0 136px;
+  width: 136px;
+  height: 184px;
+  border-radius: 20px;
+  border: 0.75px solid rgba(255, 255, 255, 0.1);
+  background: linear-gradient(
+    110deg,
+    rgba(255, 255, 255, 0.05) 20%,
+    rgba(255, 255, 255, 0.14) 50%,
+    rgba(255, 255, 255, 0.05) 80%
+  );
+  background-size: 200% 100%;
+  animation: aiVibeShimmer 1.3s ease-in-out infinite;
+}
+
+@keyframes aiVibeShimmer {
+  0% { background-position: 100% 0; }
+  100% { background-position: -100% 0; }
+}
