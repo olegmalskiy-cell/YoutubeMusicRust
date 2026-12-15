@@ -11,8 +11,30 @@ release/
 *.pem
 *.p12
 *.pfx
+*.keystore
+*.jks
+keystore.properties
 .env
 .env.*
+!.env.example
+
+# Python / FastAPI backend virtualenvs & caches
+.venv/
+venv/
+**/__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Local SQLite databases & logs
+*.db
+*.sqlite
+*.sqlite3
+*.log
+
+# Local machine Gradle JVM path
+src-tauri/gen/android/gradle/gradle-daemon-jvm.properties
 
 # Node / frontend tooling
 node_modules/
