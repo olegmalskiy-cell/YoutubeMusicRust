@@ -1,19 +1,32 @@
-# Огляд проєкту — YouTube Music Rust (Mobile & Cross-Platform AI Player)
+# Project Overview — YouTube Music Dual-Mode Mobile/TV + AI Mood DJ
 
-## 1. Загальні відомості
-- **Назва продукту:** YouTube Music Rust (`ytm-desktop`, Android package `com.ytmdesktop.app`)
-- **Версія релізу:** `v1.0.7`
-- **Репозиторій GitHub:** https://github.com/olegmalskiy-cell/YoutubeMusicRust
-- **Цільова індустрія:** Цифрові медіа та інтелектуальний аудіостримінг (мобільний Android / Android TV + десктопний клієнт).
-- **Стек технологій:**
-  - **Мобільний клієнт (Android / Android TV):** Tauri v2 Android (`minSdk = 24`, `targetSdk = 36`, `compileSdk = 36`), Kotlin (`MainActivity.kt` з `YtmAndroidAudio`, `YtmAndroidAuth`, `TvSnowView`), WebView UI (`ui/index.html`, `ui/app.js`, `ui/player.js`, `ui/tv-nav.js`, `ui/i18n.js`).
-  - **Нативне ядро (Rust):** `ytm_desktop_lib` (`src-tauri/src/`), `tokio` async runtime, `reqwest` + `rustypipe` (YouTube Music InnerTube API), `rusqlite` (SQLite WAL), `aes-gcm` (AES-256-GCM).
-  - **Хмарний Relay Backend API:** Cloudflare Worker + Durable Object (`connect-relay/src/worker.js`, `GET /health`, `GET /ws?room=...&device=...`) для E2E-шифрованої синхронізації та дистанційного керування між мобільним і десктопним пристроями.
-  - **Інтелектуальний (AI/DSP) модуль:** `src-tauri/src/audio/analyzer.rs` (`DspAnalyzer` — 12-класна хромаграма Goertzel + корелятор Krumhansl–Schmuckler для тональності Camelot `1A..12B`, детекція BPM/біт-фази, Mid/Side вокальна мапа `rms_map_v1`) та `src-tauri/src/audio/mod.rs` (5-факторний AI DJ-куратор `score_dj_transition_5factor`, планувальник переходів `compute_automix_cue_plan`, автоматична детекція подкастів).
+## 1. Problem Statement & Industry
+- **Industry:** Entertainment / Audio Media & AI-Assisted Music Personalization.
+- **Problem:** Listeners often know their *current situation or mood* (e.g., *"вечірня пробіжка під дощем"*, *"спокійний фокус для кодингу"*, *"драйвовий рок у дорогу"*) rather than an exact song or playlist title. Standard music apps require manual keyword search and trial-and-error skipping, and rarely explain *why* a set of tracks fits the moment or how a specific song's lyrics/mood match a context.
+- **Solution:** A dual-mode Android application built on **Rust + Tauri v2** (automatically serving a **Portrait Touch Smartphone UI** on phones/emulators and a **Landscape Leanback UI** on Android TVs from one APK, while keeping Desktop Windows/Linux intact) integrated with a clean-architecture **FastAPI AI Mood DJ & Track Analyzer** backend and local **SQLite** persistent history.
 
-## 2. Проблема та цінність для користувача
-Стандартні клієнти потокової музики на мобільних пристроях та Android TV не забезпечують інтелектуального гармонійного зведення треків (Automix/DJ-сет із урахуванням BPM, тональності Camelot і вокальних накладань), часто споживають надмірний обсяг оперативної пам’яті на пристроях з обмеженим ОЗП (1.4–2 ГБ) і не мають автономної локальної історії з офлайн-чергою синхронізації. YouTube Music Rust вирішує ці проблеми через легке нативне ядро на Rust, локальну БД SQLite WAL, хмарний E2E-relay та вбудований інтелектуальний модуль аналізу аудіо й курування черги.
+## 2. Target User
+- Everyday mobile music listeners (Android smartphone users, students, commuters, developers) who want instant mood-to-music discovery, quick lyrics/track vibe analysis, and persistent local history of AI sessions that works reliably even when connectivity drops.
 
-## 3. Зібрані артефакти Android
-- `release/v1.0.7/YouTube-Music_1.0.7_android-tv-universal.apk` (40.23 МБ — `arm64-v8a`, `armeabi-v7a`, `x86_64`)
-- `release/v1.0.7/YouTube-Music_1.0.7_android-tv-armv7.apk` (10.84 МБ — оптимізована збірка для ARMv7 Android TV / смартфонів)
+## 3. Core End-to-End Scenario
+1. User opens the app on an Android smartphone (portrait touch UI auto-activates via `YtmAndroidPlatform.isTv() == false`).
+2. User taps the **AI DJ** tab in the bottom 5-tab navigation bar, enters a free-form mood/activity description (or picks a quick preset chip), and optionally toggles **"Врахувати мої вподобання" (Lab 6)**.
+3. The app sends a validated HTTP request (`POST /api/v1/ai/recommend`) to the FastAPI backend (or uses the injected `MockLocalAiRepository` in Offline Demo mode).
+4. The backend classifies the vibe via `ytm-vibe-clf-v2.0` (multilingual TF-IDF + cosine similarity + energy/BPM regressor), applies optional personalization based on the user's liked/recent artists, and returns mood label, energy %, target BPM, calibrated confidence + honest explanation, and clickable track seeds.
+5. User taps any recommended track seed (or taps a live YouTube Music vibe playlist card fetched from `playlist_queries`) -> the app immediately searches YouTube Music (`search_music`) and starts playback (`play_track_radio` via pre-warmed official YouTube IFrame Deck A with PO-Token support, keeping opt-in native `MediaPlayer` guarded behind an experimental flag), updating the Floating Liquid Glass Mini-Player and Full-Screen Touch Now Playing Sheet.
+6. The successful result is automatically saved to local SQLite (`ai_history`, status `"готово"`) and remains accessible in the **AI History** tab after full app restarts. If the backend is unavailable, the user can retry without losing input or save the request to the **offline queue (`"очікує"`)** and send it manually once back online.
+
+## 4. MVP Boundaries & Evolution (Lab 2 -> Lab 7)
+| Stage | Scope Implemented |
+| --- | --- |
+| **Lab 1–2 (Core MVP)** | Single end-to-end AI Mood DJ vertical slice (input -> FastAPI `/api/v1/ai/recommend` -> explicit `Idle / Loading / Success / Unusable / Error` states -> real YTM playback). |
+| **Lab 3 (Knowledge Base)** | Structured 9-file engineering Knowledge Base in `docs/` grounded strictly in implemented code and agent guardrails (`docs/ai-instructions.md`). |
+| **Lab 4 (Local Persistence)** | Persistent SQLite `ai_history` table in `src-tauri/src/cache.rs` + 7 Tauri commands + reverse-chronological **AI History** tab + Detail Sheet + Delete/Clear confirmations + **Advanced Offline Queue (`"очікує"`)** with manual `"Надіслати зараз"`. |
+| **Lab 5 (Refactoring & DI)** | **Variant A (Mobile):** `AiRepository` abstraction with injected `RemoteFastApiAiRepository` and `MockLocalAiRepository` + Source Switcher. **Variant B (Backend):** Clean layering (`routes -> services -> domain/AiMusicProvider -> infrastructure/providers`), FastAPI `Depends()` composition root, and `FallbackAiMusicProvider` with timeout + `fallback_used` flag. |
+| **Lab 6 (Second AI Feature & Personalization)** | **Variant A:** Personalization toggle passing user's liked/recent artists to shift mood weights & inject personalized track seeds with an explicit `personalization_delta` explanation. **Variant B:** Second AI feature & endpoint (`POST /api/v1/ai/analyze-track`) analyzing track metadata + lyrics (including a 1-tap `"AI Analyze"` shortcut from Now Playing). |
+| **Lab 7 (Hardening & Release Verification)** | Dual-mode Phone/TV universal APK (`arm64-v8a`, `armeabi-v7a`, `x86_64`), 12 automated `pytest` tests, 107 Rust unit tests, 10+5 live-measured AI control evaluations, 10-check functional matrix, reproducible `README.md`, and defense guide. |
+
+### Out of Scope (Consciously Excluded)
+- Cloud user accounts for the AI backend (history is strictly local SQLite on device).
+- Paid external LLM API keys bundled in the APK or repository.
+- On-device neural network training or background push notifications.

@@ -1,23 +1,41 @@
-# Інтелектуальний (AI / Audio DSP) компонент
+# AI Component Specification (`ytm-vibe-clf-v2.0`)
 
-## 1. Архітектура AI-конвеєра (3 незалежні етапи)
-Інтелектуальна підсистема розділена на 3 чіткі модулі відповідно до принципів чистої архітектури:
+## 1. Model & Algorithm
+- **Identifier:** `ytm-vibe-clf-v2.0` (`backend/app/infrastructure/providers/real_provider.py`).
+- **Type:** Deterministic local multilingual NLP/ML classifier & audio-parameter estimator (zero paid external API key required to run offline; optional external LLM env variables `AI_API_KEY` / `AI_API_BASE_URL` supported cleanly via `backend/app/core/config.py`).
+- **Feature Extraction (`_extract_features`):**
+  - Tokenizes Latin + Cyrillic (`a-z`, `а-я`, `і`, `ї`, `є`, `ґ`, `0-9`).
+  - Builds weighted sparse vectors combining exact word tokens (`w:<tok>`, weight `2.2`), 5-char and 4-char prefixes (`p:<stem>`, weights `1.4` / `0.9`), and 3-character n-grams (`c:<3gram>`, weight `0.35`) for Ukrainian/Russian inflection resilience (e.g., *дощ / дощем / дощовий*).
+- **Vector Space & Similarity (`_build_tfidf_index`, `_score_text`):**
+  - Computes smooth inverse document frequency $\text{IDF}(t) = \ln\!\left(\frac{N+1}{\text{df}(t)+1}\right) + 1$ over 6 multilingual music mood prototypes (`energetic_workout`, `calm_focus`, `night_drive`, `melancholic_rain`, `rock_drive`, `party_upbeat`).
+  - Normalizes query and prototype vectors to unit L2 length and computes cosine similarity, calibrated for short-query-to-prototype length ratio multiplied by vocabulary coverage `cov_factor = min(1.0, vocab_coverage * 1.35)` and clamped to `[0.0, 0.95]`.
+- **Energy & BPM Regressor (`_estimate_energy_bpm`):**
+  - Adjusts the matched mood prototype's baseline energy and BPM (`±0.05` energy and `±6 BPM` per matched high/low-energy lexical cue, clamped to `0.12..0.98` energy and `62..186 BPM`).
 
-1. **Етап 1 — Підготовка та видобування ознак (`src-tauri/src/audio/analyzer.rs`):**
-   - `DspAnalyzer` приймає аудіопотік (`push_interleaved_f32` / `push_interleaved_i16`) фіксованими вікнами `HOP_MS = 20 мс` без heap-алокацій.
-   - **Детекція BPM:** біквадратний ФНЧ басу (`BASS_LPF_CUTOFF_HZ = 150 Hz`), ковзне вікно 500 мс, детектор піків onset (`ONSET_PEAK_RATIO = 1.45`, `ONSET_REFRACTORY_MS = 260 мс`), діапазон `72..176 BPM`.
-   - **12-класна хромаграма та Krumhansl–Schmuckler:** 48 резонаторів Goertzel (MIDI `36..83`, `65.41..987.77 Hz`, децимація 4×, вікно `240 мс`), кореляція Пірсона з мажорним (`KS_MAJOR`) та мінорним (`KS_MINOR`) профілями → відображення у колесо **Camelot (`1A..12B`)**.
-   - **Mid/Side вокальна мапа та гучність:** `pack_rms_vocal_bin()` стискає RMS (-48..0 dBFS з компенсацією гучності) та вокальний індекс у 1 байт на 0.5 с (до 1200 бінів = 1.2 КБ на 10-хвилинний трек) і кешує в SQLite (`rms_map_v1:<track_id>`).
+## 2. Key Parameters
+| Parameter | Default Value | Configured In |
+| --- | --- | --- |
+| `AI_MODEL_VERSION` | `ytm-vibe-clf-v2.0` | `backend/app/core/config.py` |
+| `AI_CONFIDENCE_THRESHOLD` | `0.28` | `backend/app/core/config.py` |
+| `AI_TIMEOUT_SECS` | `8.0` | `backend/app/core/config.py` |
+| Personalization mood boost | `+0.14` per matching genre/artist hint (clamped `<= 0.98`) | `real_provider.py:_apply_personalization` |
+| Max returned seeds | `5` (recommend), `4` (analyze-track) | `real_provider.py` |
 
-2. **Етап 2 — Інтелектуальне прийняття рішень (`src-tauri/src/audio/mod.rs`):**
-   - **5-факторний куратор DJ-сету (`score_dj_transition_5factor`):**
-     1. *BPM Lock Compatibility:* узгодження в межах ±4% / ±6% / ±8% з підтримкою напівтемпу та подвійного темпу (`1x / 2x / 0.5x`), штраф за стрибки > 25 BPM.
-     2. *Camelot Harmonic Wheel:* `exact` (-0.48), `adjacent` (-0.38), `relative` (-0.32), `energy` (-0.24/-0.12), `clash` (+0.52).
-     3. *Vibe Arc & Energy/Timbre Continuity:* керування енергетичною хвилею (`energy_build`, `peak`, `chill`, `balanced`) та спектральним центроїдом.
-     4. *Artist Cooldown:* запобігання повторам одного виконавця поспіль у ковзному вікні.
-     5. *Podcast / Spoken-Word Guard:* автоматичне переміщення подкастів у кінець черги та вимкнення overlap-переходу (`podcast_and_spoken_word_tracks_auto_skip_automix_overlap`).
-   - **Планувальник переходу (`compute_automix_cue_plan`):** квантування по тактах 4/4, уникання вокального накладання (`out_last_vocal_secs`, `in_first_vocal_secs`), вибір 1 з 4 архетипів (`harmonic_beatmatch`, `phrase_handoff`, `smart_clash_dip`, `outro_tail_glide`) та нормалізація гучності.
+## 3. Input / Output Contract
+- **Recommend Input:** `{ prompt, personalize, user_top_genres[], recent_artists[] }`.
+- **Track Analyzer Input:** `{ title, artist, lyrics_excerpt, personalize, user_top_genres[], recent_artists[] }`.
+- **Output:** Structured JSON containing `usable`, `mood`, `mood_label_uk`, `energy`, `target_bpm` / `estimated_bpm`, `confidence`, `confidence_note`, `explanation` / `summary`, `recommended_seeds` / `similar_seeds`, `personalization_applied`, `personalization_delta`, `fallback_used`, `model_version`, `provider_used`, `request_id`, and `latency_ms`.
 
-3. **Етап 3 — Перетворення результату для UI та обробка невпевненості:**
-   - Функція `is_valid_live_acoustic_cue()` перевіряє достовірність даних (`CHROMA_MIN_FRAMES = 32` ≈ 7.7 с активного сигналу, `MIN_SIGNAL_MS = 300 мс`).
-   - Якщо дані неповні або трек є розмовним/тихим, система не вигадує хибний BPM/ключ, а безпечно переходить у режим `phrase_handoff` / чистий перехід без overlap (`tempo_ratio = 1.0`, `bars = 0`).
+## 4. Honest Interpretation of `confidence`
+- `confidence` (`0.0..1.0`) measures **calibrated lexical & n-gram TF-IDF similarity** between the user's input and our 6 music-mood prototypes (plus optional Lab 6 taste boost).
+- **It is NOT a guarantee of objective truth or user satisfaction.** Both the backend (`confidence_note`) and mobile UI explicitly present it as an approximate model estimate (*«Це орієнтовний прогноз, а не абсолютна гарантія»*).
+
+## 5. Handling Unusable / Out-of-Domain Inputs
+1. **Gibberish / keyboard mash (`_is_likely_gibberish`):** Rejects vowel-less strings (e.g., `"xqzwvplkmnjhgf"`), single-character noise, or repeated-character mashes -> returns `usable: false`, `confidence: 0.08`, empty seed list, and clear rephrasing advice.
+2. **Below confidence threshold (`confidence < 0.28`):** Returns `usable: false` with the exact measured similarity percentage and threshold explanation.
+3. **Never saved as `"готово"`:** Both `ui/ai-lab.js` and Rust `cache.rs::validate_ready_ai_result` forbid storing `usable: false` responses with status `"готово"`.
+
+## 6. Known AI Limitations
+- Fixed 6-class mood taxonomy (cannot distinguish niche sub-genres like *djent* vs *shoegaze* without expanding prototypes or enabling an external LLM).
+- Does not decode raw audio waveforms on the backend; track analysis uses metadata + lyrics text (real audio DSP/BPM analysis lives separately in the desktop Rust engine).
+- Mixed contradictory prompts (e.g., *"вечірня пробіжка під дощем"*) intentionally produce moderate confidence (`~39%`) because workout and rain cues compete across two prototypes.
